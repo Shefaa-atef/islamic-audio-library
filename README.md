@@ -1,3 +1,30 @@
+# Claude Botanical — أنزله بعلمه
+
+A sage and rose design for the Arabic audio library, with custom Arabic typography, responsive navigation, and scroll entrances.
+
+## Run locally
+
+```sh
+npm ci
+npm run dev -- --port 3107
+```
+
+Open [localhost:3107](http://localhost:3107/). Use `npm run build` to check the production build.
+
+## Project layout
+
+- `app/` contains Next.js pages and API endpoints.
+- `components/botanical/` contains the design-specific components or styles.
+- `public/fonts/` and `public/images/` contain the bundled fonts and artwork.
+- `data/db.json` is the checked-in catalog snapshot.
+- `cloudflare/` and `supabase/` contain backend integrations.
+
+## Hosting
+
+The full application runs on a server with the API routes enabled. A GitHub Pages edition needs a static build with routes and assets scoped to the published URL. Admin, uploads, contact submissions, and live catalog changes require a backend. Public preview URLs are pending deployment.
+
+---
+
 # المكتبة الصوتية العلمية — موقع دروس دينية صوتية مجاني 100%
 
 موقع إسلامي حديث وسريع لنشر الدروس الصوتية لشيخ أو متحدث واحد، مرتبة كـ **سلاسل علمية** و**دروس مفردة وخطب**، مع **لوحة تحكم مدمجة** وتكامل مباشر مع **Internet Archive (`archive.org`)** للتخزين الصوتي المجاني بلا حدود وبدون بطاقة بنكية.

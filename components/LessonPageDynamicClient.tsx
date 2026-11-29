@@ -84,15 +84,15 @@ export function LessonPageDynamicClient({ initialId }: { initialId: string }) {
   if (!lesson) return null;
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
+    <div className="bh-page flex-1 flex flex-col">
+      <Navbar siteName={data.settings.siteName} variant="botanical" />
       <LessonDetailClient
         lesson={lesson}
         series={series}
         relatedLessons={relatedLessons}
         sheikhName={data.settings.sheikhName}
       />
-      <Footer settings={data.settings} />
-    </>
+      <Footer settings={data.settings} variant="botanical" />
+    </div>
   );
 }

@@ -7,6 +7,8 @@ import {
   ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Download,
   Headphones,
@@ -17,15 +19,15 @@ import {
   RotateCw,
   X,
   ZoomIn,
-  ChevronRight,
-  ChevronLeft,
 } from "lucide-react";
 import { normalizeMindMapImages, type Lesson, type Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
-import { LessonRow } from "./LessonRow";
+import { BotanicalLessonRow } from "./botanical/BotanicalLessonRow";
+import { SeriesJourney } from "./botanical/Ornaments";
 import { formatDuration } from "@/lib/format";
 import { ShareMenu } from "./ShareMenu";
-import { SeriesProgressOrb } from "./SeriesProgressOrb";
+
+const ar = (n: number) => n.toLocaleString("ar-EG");
 
 export function LessonDetailClient({
   lesson,
@@ -80,7 +82,6 @@ export function LessonDetailClient({
   const isCurrent = currentLesson?.id === lesson.id;
   const isThisPlaying = isCurrent && isPlaying;
 
-  // Determine Previous & Next Lessons
   const queueToUse = relatedLessons.length > 0 ? relatedLessons : [lesson];
   const otherRelatedLessons = relatedLessons.filter((l) => l.id !== lesson.id);
   const currentIndex = queueToUse.findIndex((l) => l.id === lesson.id);
@@ -103,380 +104,405 @@ export function LessonDetailClient({
   const progressPct =
     activeDuration > 0 ? Math.min(100, (activeCurrentTime / activeDuration) * 100) : 0;
 
-  const isQuranCategory = lesson.category.includes("تفسير") || lesson.category.includes("قرآن");
+  const seriesSegments = useMemo(
+    () =>
+      queueToUse.slice(0, 60).map((l) => ({
+        id: l.id,
+        title: l.title,
+        done: progressMap[l.id]?.completed ? 1 : 0,
+        total: 1,
+      })),
+    [queueToUse, progressMap]
+  );
 
   return (
-    <main className="flex-1 max-w-4xl mx-auto w-full px-4 pt-8 sm:pt-12 pb-6">
-      {/* Breadcrumb Navigation */}
-      <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#5C3D55]">
-        <Link
-          href="/"
-          className="hover:text-[#8E3A7A] inline-flex items-center gap-1 font-semibold"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>المنصة الرئيسية</span>
-        </Link>
-        {series && (
-          <>
-            <span className="text-[#EAD5E1]">/</span>
-            <Link
-              href={`/series/${series.id}`}
-              className="hover:text-[#8E3A7A] font-semibold text-[#8E3A7A]"
-            >
-              سلسلة: {series.title}
-            </Link>
-          </>
-        )}
-      </nav>
-
-      {/* Main Lesson Card (Card-Based Design) */}
-      <article className="rounded-3xl border border-[#EAD5E1] bg-white overflow-hidden shadow-[0_8px_30px_rgba(142,58,122,0.06)]">
-        {/* Top Header Card with Natural Gradients */}
-        <div className="bg-gradient-to-b from-[#FAF3F6] via-white to-[#FAF3F6] border-b border-[#EAD5E1] p-6 sm:p-9 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-[#EBC6DD]/30 rounded-full blur-3xl -z-10 pointer-events-none" />
-          <div className="absolute inset-0 organic-lines-pattern pointer-events-none opacity-30" />
-
-          {/* Badges: Category & Episode */}
-          <div className="flex flex-wrap items-center gap-2 mb-3.5">
-            {lesson.episodeNumber != null && (
-              <span className="px-3 py-1 rounded-xl bg-[#8E3A7A] text-white text-xs font-bold shadow-2xs">
-                الدرس رقم {lesson.episodeNumber}
-              </span>
-            )}
-            <span
-              className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                isQuranCategory
-                  ? "bg-[#EBF4EE] text-[#3D6B52] border-[#3D6B52]/20"
-                  : "bg-white border-[#EBC6DD] text-[#8E3A7A]"
-              }`}
-            >
-              {lesson.category}
-            </span>
-            {series && (
-              <Link
-                href={`/series/${series.id}`}
-                className="text-xs text-[#5C3D55] hover:text-[#8E3A7A] font-medium"
-              >
-                تابع لسلسلة «{series.title}»
+    <main className="flex-1">
+      {/* Blush-Cotton Header Band with Printed Double-Ruled Lesson Plate */}
+      <section className="bh-inner-hero">
+        <div className="bh-wrap">
+          <div className="bh-crumb">
+            <nav aria-label="مسار الدرس" className="bh-crumb__nav">
+              <Link href="/">
+                <ArrowRight className="w-4 h-4" />
+                <span>المنصة الرئيسية</span>
               </Link>
-            )}
+              {series && (
+                <>
+                  <ChevronLeft className="w-3.5 h-3.5 text-[#8c3a50]/70" />
+                  <Link href={`/series/${series.id}`}>سلسلة: {series.title}</Link>
+                </>
+              )}
+            </nav>
           </div>
 
-          {/* Title + Series Personal Progress Orb */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="min-w-0 flex-1">
-              <h1 className="font-serif-arabic text-2xl sm:text-4xl font-bold leading-snug text-[#2B1626]">
-                {lesson.title}
-              </h1>
+          <article className="bh-plate">
+            {/* Lesson Header */}
+            <div className="bh-plate__meta">
+              {lesson.episodeNumber != null && (
+                <span className="bh-plate__ongoing">الدرس رقم {ar(lesson.episodeNumber)}</span>
+              )}
+              <span>{lesson.category}</span>
+              {series && (
+                <Link href={`/series/${series.id}`} className="hover:text-[#8c3a50] underline-offset-4 hover:underline">
+                  تابع لسلسلة «{series.title}»
+                </Link>
+              )}
+            </div>
 
-              <p className="mt-2 text-xs sm:text-sm text-[#5C3D55] font-medium">
+            <h1
+              className="mt-2 text-3xl sm:text-5xl font-bold text-[#1e2a22] leading-snug"
+              style={{ fontFamily: '"Markazi Text", "Amiri", Georgia, serif' }}
+            >
+              {lesson.title}
+            </h1>
+
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-[#4c5a4d]">
+              <span className="font-medium text-[#3b5442]">
                 {sheikhName.startsWith("الأستاذة") ? sheikhName : `الأستاذة ${sheikhName}`}
-              </p>
+              </span>
+              {lesson.durationSeconds > 0 && (
+                <span className="inline-flex items-center gap-1.5 bh-num">
+                  <Clock className="w-4 h-4 text-[#8c3a50]" />
+                  {formatDuration(lesson.durationSeconds)}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5">
+                <Headphones className="w-4 h-4 text-[#3b5442]" />
+                عدد مرات الاستماع: {ar(lesson.playsCount)}
+              </span>
+            </div>
 
-              {/* Meta Info Row */}
-              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[#6E4E65] pt-4 border-t border-[#EAD5E1]/60">
-                {lesson.durationSeconds > 0 && (
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <Clock className="w-4 h-4 text-[#B8559B]" />
-                    {formatDuration(lesson.durationSeconds)}
-                  </span>
-                )}
-                <span className="inline-flex items-center gap-1.5">
-                  <Headphones className="w-4 h-4 text-[#D68FBF]" />
-                  عدد مرات الاستماع: {lesson.playsCount.toLocaleString("ar-EG")}
+            {/* In-Page Botanical Audio Player */}
+            <div className="bh-inplayer">
+              <div className="flex items-center gap-3 mb-3.5" dir="ltr">
+                <span className="text-[11.5px] font-mono text-[#4c5a4d] w-11 text-right">
+                  {formatDuration(activeCurrentTime)}
+                </span>
+                <div className="relative flex-1 flex items-center">
+                  <input
+                    type="range"
+                    min={0}
+                    max={activeDuration || 100}
+                    step={1}
+                    value={Math.min(activeCurrentTime, activeDuration || 100)}
+                    onChange={(e) => {
+                      if (!isCurrent) playLesson(lesson, queueToUse);
+                      seek(Number(e.target.value));
+                    }}
+                    aria-label="شريط تقديم وتأخير الدرس"
+                    className="audio-range w-full"
+                    style={{
+                      background: `linear-gradient(to right, #8c3a50 ${progressPct}%, #d8dfcc ${progressPct}%)`,
+                      height: "5px",
+                      borderRadius: "999px",
+                    }}
+                  />
+                </div>
+                <span className="text-[11.5px] font-mono text-[#4c5a4d] w-11 text-left">
+                  {formatDuration(activeDuration)}
                 </span>
               </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div dir="ltr" className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isCurrent) playLesson(lesson, queueToUse);
+                      skipBy(-15);
+                    }}
+                    title="تراجع 15 ثانية"
+                    className="bh-player__iconbtn px-2.5 text-xs font-mono"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>-15</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    dir="rtl"
+                    onClick={handlePrimaryPlay}
+                    className="bh-btn bh-btn--primary bh-btn--sm"
+                  >
+                    {isThisPlaying ? (
+                      <>
+                        <Pause className="w-4 h-4 fill-current" />
+                        <span>إيقاف مؤقت</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="w-4 h-4 fill-current" />
+                        <span>{isCurrent ? "استئناف الاستماع" : "استمع للدرس الآن"}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!isCurrent) playLesson(lesson, queueToUse);
+                      skipBy(15);
+                    }}
+                    title="تقديم 15 ثانية"
+                    className="bh-player__iconbtn px-2.5 text-xs font-mono"
+                  >
+                    <span>+15</span>
+                    <RotateCw className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => toggleLessonCompleted(lesson.id)}
+                    aria-pressed={Boolean(progressMap[lesson.id]?.completed)}
+                    className="bh-tool"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>{progressMap[lesson.id]?.completed ? "استمعتُ إليه" : "تم الاستماع"}</span>
+                  </button>
+
+                  {lesson.audioUrl && (
+                    <a
+                      href={lesson.audioUrl}
+                      download
+                      target="_blank"
+                      rel="noreferrer"
+                      className="bh-tool"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>تحميل MP3</span>
+                    </a>
+                  )}
+
+                  <ShareMenu
+                    title={lesson.title}
+                    path={`/lessons/${lesson.id}`}
+                    label="مشاركة"
+                    align="left"
+                    triggerClassName="bh-tool"
+                  />
+                </div>
+              </div>
             </div>
 
-            {series && queueToUse.length > 0 && (
-              <div className="shrink-0">
-                <SeriesProgressOrb
-                  completedCount={
-                    queueToUse.filter((l) => progressMap[l.id]?.completed).length
-                  }
-                  totalCount={queueToUse.length}
-                  variant="hero"
+            {/* Series Journey Progress Map (when part of a series) */}
+            {series && queueToUse.length > 1 && (
+              <div className="bh-plate__progress">
+                <SeriesJourney
+                  segments={seriesSegments}
+                  completed={queueToUse.filter((l) => progressMap[l.id]?.completed).length}
+                  total={queueToUse.length}
                 />
               </div>
             )}
-          </div>
 
-          {/* 3. In-Page Audio Player Box */}
-          <div className="mt-6 p-4 sm:p-5 rounded-2xl bg-white border border-[#EAD5E1] shadow-2xs">
-            {/* Scrubber Range */}
-            <div className="flex items-center gap-3 mb-3" dir="ltr">
-              <span className="text-[11px] font-mono text-[#6E4E65] w-12 text-right">
-                {formatDuration(activeCurrentTime)}
-              </span>
-              <div className="relative flex-1 flex items-center">
-                <input
-                  type="range"
-                  min={0}
-                  max={activeDuration || 100}
-                  step={1}
-                  value={Math.min(activeCurrentTime, activeDuration || 100)}
-                  onChange={(e) => {
-                    if (!isCurrent) playLesson(lesson, queueToUse);
-                    seek(Number(e.target.value));
-                  }}
-                  aria-label="شريط تقديم وتأخير الدرس"
-                  className="audio-range w-full"
-                  style={{
-                    background: `linear-gradient(to right, #8E3A7A ${progressPct}%, #EAD5E1 ${progressPct}%)`,
-                    height: "6px",
-                    borderRadius: "999px",
-                  }}
-                />
-              </div>
-              <span className="text-[11px] font-mono text-[#6E4E65] w-12 text-left">
-                {formatDuration(activeDuration)}
-              </span>
-            </div>
-
-            {/* In-page Controls Row */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div dir="ltr" className="flex items-center gap-2">
-                {/* 15s backward (Left) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isCurrent) playLesson(lesson, queueToUse);
-                    skipBy(-15);
-                  }}
-                  title="تراجع 15 ثانية"
-                  className="p-2 rounded-xl text-[#5C3D55] hover:bg-[#FAF3F6] border border-[#EAD5E1] transition-colors cursor-pointer flex items-center gap-1 text-xs"
-                >
-                  <RotateCcw className="w-4 h-4 text-[#8E3A7A]" />
-                  <span>-15</span>
-                </button>
-
-                {/* Primary Play Button */}
-                <button
-                  type="button"
-                  dir="rtl"
-                  onClick={handlePrimaryPlay}
-                  className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#8E3A7A] to-[#B8559B] hover:opacity-95 text-white font-bold shadow-[0_4px_16px_rgba(184,85,155,0.35)] transition-all cursor-pointer transform hover:-translate-y-0.5"
-                >
-                  {isThisPlaying ? (
-                    <>
-                      <Pause className="w-4 h-4 fill-current" />
-                      <span>إيقاف مؤقت</span>
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 fill-current mr-[-2px]" />
-                      <span>{isCurrent ? "استئناف الاستماع" : "استمع للدرس الآن"}</span>
-                    </>
-                  )}
-                </button>
-
-                {/* 15s forward (Right) */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!isCurrent) playLesson(lesson, queueToUse);
-                    skipBy(15);
-                  }}
-                  title="تقديم 15 ثانية"
-                  className="p-2 rounded-xl text-[#5C3D55] hover:bg-[#FAF3F6] border border-[#EAD5E1] transition-colors cursor-pointer flex items-center gap-1 text-xs"
-                >
-                  <span>+15</span>
-                  <RotateCw className="w-4 h-4 text-[#8E3A7A]" />
-                </button>
-              </div>
-
-              {/* Mark Completed, Download & Share */}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleLessonCompleted(lesson.id)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors shadow-2xs cursor-pointer ${
-                    progressMap[lesson.id]?.completed
-                      ? "border-[#C8DFCF] bg-[#EBF4EE] text-[#2E5741] hover:bg-[#D9EBDF]"
-                      : "border-[#EAD5E1] bg-white text-[#5C3D55] hover:border-[#3D6B52] hover:text-[#2E5741]"
-                  }`}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>{progressMap[lesson.id]?.completed ? "تم الاستماع ✓" : "تحديد كمكتمل"}</span>
-                </button>
-
-                {lesson.audioUrl && (
-                  <a
-                    href={lesson.audioUrl}
-                    download
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#EAD5E1] bg-[#FAF3F6] hover:bg-white text-xs font-semibold text-[#8E3A7A] transition-colors shadow-2xs"
-                  >
-                    <Download className="w-3.5 h-3.5 text-[#B8559B]" />
-                    <span>تحميل MP3</span>
-                  </a>
+            {/* Description, Notes & Mind Maps */}
+            {(lesson.description || lesson.notes || mindMaps.length > 0) && (
+              <div className="mt-8 pt-7 border-t border-[#b4bea6] space-y-7">
+                {lesson.description && (
+                  <div>
+                    <h2
+                      className="text-2xl font-bold text-[#3b5442] mb-2"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      نبذة عن الدرس
+                    </h2>
+                    <p
+                      className="text-[#1e2a22] leading-relaxed whitespace-pre-line text-lg"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      {lesson.description}
+                    </p>
+                  </div>
                 )}
 
-                <ShareMenu
-                  title={lesson.title}
-                  path={`/lessons/${lesson.id}`}
-                  label="مشاركة"
-                  variant="button"
-                  align="left"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Lesson Description, Notes & Mind Maps */}
-        {(lesson.description || lesson.notes || mindMaps.length > 0) && (
-          <div className="p-6 sm:p-9 space-y-7">
-            {lesson.description && (
-              <div>
-                <h2 className="font-serif-arabic text-xl font-bold text-[#8E3A7A] mb-2">
-                  نبذة عن الدرس
-                </h2>
-                <p className="text-[#2B1626] leading-relaxed whitespace-pre-line text-sm sm:text-base">
-                  {lesson.description}
-                </p>
-              </div>
-            )}
-
-            {lesson.notes && (
-              <div className="rounded-2xl bg-[#FAF3F6] border border-[#EAD5E1] p-6">
-                <h2 className="font-serif-arabic text-xl font-bold text-[#8E3A7A] mb-3 flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#B8559B]" />
-                  <span>محاور وفوائد الدرس</span>
-                </h2>
-                <div className="text-sm sm:text-base text-[#2B1626] leading-loose whitespace-pre-line">
-                  {lesson.notes}
-                </div>
-              </div>
-            )}
-
-            {/* Mind Maps Section — Shown ONLY when mind maps exist for this lesson */}
-            {mindMaps.length > 0 && (
-              <section className="rounded-3xl bg-gradient-to-br from-[#F7FBF8] via-white to-[#FAF3F6] border border-[#C8DFCF] p-5 sm:p-7">
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-[#E2EFE6]">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-10 h-10 rounded-2xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] flex items-center justify-center shrink-0">
-                      <ImageIcon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <h2 className="font-serif-arabic text-xl sm:text-2xl font-bold text-[#2B1626]">
-                        الخرائط الذهنية
-                      </h2>
-                      <p className="text-xs text-[#5C3D55]">
-                        اضغط على أي خريطة لتكبيرها وقراءتها بوضوح أو تحميلها
-                      </p>
+                {lesson.notes && (
+                  <div className="bh-notebox">
+                    <h2
+                      className="text-2xl font-bold text-[#3b5442] mb-3 flex items-center gap-2"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      <BookOpen className="w-5 h-5 text-[#8c3a50]" />
+                      <span>محاور وفوائد الدرس</span>
+                    </h2>
+                    <div
+                      className="text-lg text-[#1e2a22] leading-loose whitespace-pre-line"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      {lesson.notes}
                     </div>
                   </div>
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#EBF4EE] text-[#2E5741] border border-[#C8DFCF]">
-                    {mindMaps.length === 1 ? "خريطة واحدة" : `${mindMaps.length} خرائط ذهنية`}
-                  </span>
-                </div>
+                )}
 
-                <div
-                  className={
-                    mindMaps.length === 1
-                      ? "max-w-3xl mx-auto"
-                      : "grid grid-cols-1 sm:grid-cols-2 gap-4"
-                  }
-                >
-                  {mindMaps.map((item, idx) => {
-                    const caption =
-                      item.title?.trim() ||
-                      (mindMaps.length === 1
-                        ? "الخريطة الذهنية للدرس"
-                        : `خريطة ذهنية ${idx + 1} من ${mindMaps.length}`);
-                    return (
-                      <div
-                        key={`${item.url}-${idx}`}
-                        className="group rounded-2xl border border-[#EAD5E1] bg-white overflow-hidden shadow-2xs hover:border-[#3D6B52] hover:shadow-md transition-all flex flex-col"
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setLightboxIndex(idx)}
-                          className="relative block w-full overflow-hidden bg-[#FAF3F6]/40 cursor-zoom-in focus:outline-none"
-                        >
-                          <img
-                            src={item.url}
-                            alt={`${caption} — ${lesson.title}`}
-                            className={`w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] ${
-                              mindMaps.length === 1 ? "max-h-[34rem]" : "h-64 sm:h-72"
-                            }`}
-                          />
-                          <div className="absolute inset-0 bg-[#2B1626]/0 group-hover:bg-[#2B1626]/15 transition-colors flex items-center justify-center">
-                            <span className="opacity-0 group-hover:opacity-100 transition-opacity inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/95 text-[#8E3A7A] text-xs font-bold shadow-md">
-                              <ZoomIn className="w-4 h-4" />
-                              <span>تكبير الخريطة</span>
-                            </span>
-                          </div>
-                        </button>
+                {mindMaps.length > 0 && (
+                  <section>
+                    <div className="flex flex-wrap items-end justify-between gap-3 mb-4 pb-3 border-b border-[#b4bea6]">
+                      <div className="flex items-center gap-2.5">
+                        <ImageIcon className="w-5 h-5 text-[#3b5442]" />
+                        <div>
+                          <h2
+                            className="text-2xl font-bold text-[#1e2a22]"
+                            style={{ fontFamily: '"Markazi Text", serif' }}
+                          >
+                            الخرائط الذهنية
+                          </h2>
+                          <p className="text-xs text-[#4c5a4d]">
+                            اضغط على أي خريطة لتكبيرها وقراءتها بوضوح أو تحميلها
+                          </p>
+                        </div>
+                      </div>
+                      <span className="text-xs font-semibold text-[#3b5442]">
+                        {mindMaps.length === 1
+                          ? "خريطة واحدة"
+                          : `${ar(mindMaps.length)} خرائط ذهنية`}
+                      </span>
+                    </div>
 
-                        <div className="px-4 py-3 border-t border-[#FAF3F6] flex flex-wrap items-center justify-between gap-2">
-                          <div className="min-w-0 flex-1 flex items-center gap-2">
-                            {mindMaps.length > 1 && (
-                              <span className="shrink-0 w-5 h-5 rounded-full bg-[#EBF4EE] text-[#2E5741] border border-[#C8DFCF] text-[10px] font-bold flex items-center justify-center">
-                                {idx + 1}
-                              </span>
-                            )}
-                            <span
-                              className={
-                                item.title?.trim()
-                                  ? "text-sm font-bold text-[#2B1626] leading-snug"
-                                  : "text-xs font-semibold text-[#5C3D55]"
-                              }
-                            >
-                              {caption}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-2.5 text-xs shrink-0">
+                    <div
+                      className={
+                        mindMaps.length === 1
+                          ? "max-w-3xl mx-auto"
+                          : "grid grid-cols-1 sm:grid-cols-2 gap-4"
+                      }
+                    >
+                      {mindMaps.map((item, idx) => {
+                        const caption =
+                          item.title?.trim() ||
+                          (mindMaps.length === 1
+                            ? "الخريطة الذهنية للدرس"
+                            : `خريطة ذهنية ${ar(idx + 1)} من ${ar(mindMaps.length)}`);
+                        return (
+                          <div
+                            key={`${item.url}-${idx}`}
+                            className="group border border-[#b4bea6] bg-[#f4efe4] overflow-hidden hover:border-[#8c3a50] transition-colors flex flex-col"
+                          >
                             <button
                               type="button"
                               onClick={() => setLightboxIndex(idx)}
-                              className="inline-flex items-center gap-1 text-[#2E5741] hover:underline font-semibold cursor-pointer"
+                              className="relative block w-full overflow-hidden bg-[#e8ecdf]/45 cursor-zoom-in focus:outline-none"
                             >
-                              <ZoomIn className="w-3.5 h-3.5" />
-                              <span>تكبير</span>
+                              <img
+                                src={item.url}
+                                alt={`${caption} — ${lesson.title}`}
+                                className={`w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] ${
+                                  mindMaps.length === 1 ? "max-h-[34rem]" : "h-64 sm:h-72"
+                                }`}
+                              />
+                              <div className="absolute inset-0 bg-[#1e2a22]/0 group-hover:bg-[#1e2a22]/15 transition-colors flex items-center justify-center">
+                                <span className="opacity-0 group-hover:opacity-100 transition-opacity bh-btn bh-btn--quiet bh-btn--sm">
+                                  <ZoomIn className="w-4 h-4" />
+                                  <span>تكبير الخريطة</span>
+                                </span>
+                              </div>
                             </button>
-                            <a
-                              href={item.url}
-                              download
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 text-[#8E3A7A] hover:underline font-semibold"
-                            >
-                              <Download className="w-3.5 h-3.5" />
-                              <span>تحميل</span>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-      </article>
 
-      {/* Full-Screen Lightbox Viewer for Mind Map Images */}
+                            <div className="px-4 py-3 border-t border-[#b4bea6] flex flex-wrap items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-[#1e2a22]">{caption}</span>
+                              <div className="flex items-center gap-3 text-xs shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => setLightboxIndex(idx)}
+                                  className="inline-flex items-center gap-1 text-[#3b5442] hover:text-[#8c3a50] font-semibold cursor-pointer"
+                                >
+                                  <ZoomIn className="w-3.5 h-3.5" />
+                                  <span>تكبير</span>
+                                </button>
+                                <a
+                                  href={item.url}
+                                  download
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="inline-flex items-center gap-1 text-[#8c3a50] hover:underline font-semibold"
+                                >
+                                  <Download className="w-3.5 h-3.5" />
+                                  <span>تحميل</span>
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+          </article>
+
+          {/* Prev & Next Lesson Navigation */}
+          {(prevLesson || nextLesson) && (
+            <div
+              className={`bh-prevnext ${
+                queueToUse.length >= 3 || (prevLesson && nextLesson) ? "bh-prevnext--2" : ""
+              }`}
+            >
+              {prevLesson ? (
+                <Link href={`/lessons/${prevLesson.id}`} className="bh-prevnext__card group">
+                  <span className="bh-menu-btn shrink-0">
+                    <ChevronRight className="w-5 h-5" />
+                  </span>
+                  <div className="min-w-0 flex-1 text-right">
+                    <div className="text-xs font-semibold text-[#8c3a50]">الدرس السابق</div>
+                    <div
+                      className="text-xl font-bold text-[#1e2a22] group-hover:text-[#8c3a50] truncate"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      {prevLesson.title}
+                    </div>
+                  </div>
+                </Link>
+              ) : queueToUse.length >= 3 ? (
+                <div className="bh-prevnext__card bh-prevnext__card--empty">
+                  هذا هو الدرس الأول في هذه المجموعة
+                </div>
+              ) : null}
+
+              {nextLesson ? (
+                <Link
+                  href={`/lessons/${nextLesson.id}`}
+                  className="bh-prevnext__card justify-between group"
+                >
+                  <div className="min-w-0 flex-1 text-right">
+                    <div className="text-xs font-semibold text-[#8c3a50]">الدرس التالي</div>
+                    <div
+                      className="text-xl font-bold text-[#1e2a22] group-hover:text-[#8c3a50] truncate"
+                      style={{ fontFamily: '"Markazi Text", serif' }}
+                    >
+                      {nextLesson.title}
+                    </div>
+                  </div>
+                  <span className="bh-menu-btn shrink-0">
+                    <ChevronLeft className="w-5 h-5" />
+                  </span>
+                </Link>
+              ) : queueToUse.length >= 3 ? (
+                <div className="bh-prevnext__card bh-prevnext__card--empty">
+                  وصلت إلى آخر درس مسجل في هذه المجموعة
+                </div>
+              ) : null}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Lightbox Viewer */}
       {lightboxIndex !== null && mindMaps[lightboxIndex] && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="عرض الخريطة الذهنية بالحجم الكامل"
-          className="fixed inset-0 z-[9999] bg-[#1A0D17]/90 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[9999] bg-[#1e2a22]/92 backdrop-blur-sm flex flex-col items-center justify-center p-4 sm:p-8"
           onClick={(e) => {
             if (e.target === e.currentTarget) setLightboxIndex(null);
           }}
         >
-          {/* Top Bar */}
-          <div className="w-full max-w-5xl flex items-center justify-between gap-3 mb-4 text-white">
+          <div className="w-full max-w-5xl flex items-center justify-between gap-3 mb-4 text-[#f4efe4]">
             <div className="min-w-0">
               <div className="text-sm sm:text-base font-bold truncate">
                 {mindMaps[lightboxIndex].title?.trim() || `الخرائط الذهنية — ${lesson.title}`}
               </div>
-              <div className="text-[11px] sm:text-xs text-[#EBC6DD] truncate">
+              <div className="text-xs text-[#d8dfcc] truncate">
                 {mindMaps[lightboxIndex].title?.trim() ? lesson.title : "الخرائط الذهنية"}
                 {mindMaps.length > 1 && (
                   <span className="mr-2">
@@ -491,7 +517,7 @@ export function LessonDetailClient({
                 download
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors"
               >
                 <Download className="w-4 h-4" />
                 <span>تحميل الصورة</span>
@@ -500,14 +526,13 @@ export function LessonDetailClient({
                 type="button"
                 onClick={() => setLightboxIndex(null)}
                 aria-label="إغلاق"
-                className="p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white cursor-pointer"
+                className="p-2 rounded-[3px] bg-white/15 hover:bg-white/25 text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
           </div>
 
-          {/* Image + Prev/Next */}
           <div className="relative w-full max-w-5xl flex-1 flex items-center justify-center min-h-0">
             {mindMaps.length > 1 && (
               <button
@@ -516,7 +541,7 @@ export function LessonDetailClient({
                   setLightboxIndex((lightboxIndex - 1 + mindMaps.length) % mindMaps.length)
                 }
                 aria-label="الخريطة السابقة"
-                className="absolute right-2 z-10 p-3 rounded-full bg-white/20 hover:bg-white/35 text-white cursor-pointer backdrop-blur-xs"
+                className="absolute right-2 z-10 p-3 rounded-full bg-white/20 hover:bg-white/35 text-white cursor-pointer"
               >
                 <ChevronRight className="w-6 h-6" />
               </button>
@@ -528,7 +553,7 @@ export function LessonDetailClient({
                 mindMaps[lightboxIndex].title?.trim() ||
                 `الخريطة الذهنية ${lightboxIndex + 1}`
               }
-              className="max-h-[82vh] max-w-full rounded-2xl bg-white object-contain shadow-2xl"
+              className="max-h-[82vh] max-w-full bg-[#f4efe4] object-contain shadow-2xl"
             />
 
             {mindMaps.length > 1 && (
@@ -536,7 +561,7 @@ export function LessonDetailClient({
                 type="button"
                 onClick={() => setLightboxIndex((lightboxIndex + 1) % mindMaps.length)}
                 aria-label="الخريطة التالية"
-                className="absolute left-2 z-10 p-3 rounded-full bg-white/20 hover:bg-white/35 text-white cursor-pointer backdrop-blur-xs"
+                className="absolute left-2 z-10 p-3 rounded-full bg-white/20 hover:bg-white/35 text-white cursor-pointer"
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
@@ -545,114 +570,43 @@ export function LessonDetailClient({
         </div>
       )}
 
-      {/* 2. Previous & Next Lesson Navigation Cards (only when series has 2+ lessons) */}
-      {(prevLesson || nextLesson) && (
-        <section
-          className={`mt-7 grid grid-cols-1 gap-3.5 ${
-            queueToUse.length >= 3 || (prevLesson && nextLesson)
-              ? "sm:grid-cols-2"
-              : "sm:grid-cols-1"
-          }`}
-        >
-          {/* Previous Lesson Card */}
-          {prevLesson ? (
-            <Link
-              href={`/lessons/${prevLesson.id}`}
-              className="group px-4 sm:px-5 py-3.5 rounded-2xl border border-[#EAD5E1] bg-gradient-to-r from-white via-white to-[#FDF7FA] hover:border-[#8E3A7A]/60 hover:shadow-md hover:shadow-[#8E3A7A]/5 transition-all flex items-center gap-3.5"
-            >
-              <span className="w-10 h-10 rounded-full bg-[#FAF0F6] text-[#8E3A7A] group-hover:bg-[#8E3A7A] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
-              </span>
-              <div className="min-w-0 flex-1 text-right">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[11px] font-bold text-[#8E3A7A] bg-[#FAF0F6] px-2 py-0.5 rounded-full">
-                    الدرس السابق
-                  </span>
-                  {prevLesson.durationSeconds > 0 && (
-                    <span className="text-[11px] text-[#6E4E65] inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {formatDuration(prevLesson.durationSeconds)}
-                    </span>
-                  )}
-                </div>
-                <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] truncate transition-colors">
-                  {prevLesson.title}
-                </div>
-              </div>
-            </Link>
-          ) : queueToUse.length >= 3 ? (
-            <div className="px-5 py-3.5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/40 text-xs text-[#6E4E65] flex items-center justify-center">
-              هذا هو الدرس الأول في هذه المجموعة
-            </div>
-          ) : null}
-
-          {/* Next Lesson Card */}
-          {nextLesson ? (
-            <Link
-              href={`/lessons/${nextLesson.id}`}
-              className="group px-4 sm:px-5 py-3.5 rounded-2xl border border-[#EAD5E1] bg-gradient-to-l from-white via-white to-[#FDF7FA] hover:border-[#8E3A7A]/60 hover:shadow-md hover:shadow-[#8E3A7A]/5 transition-all flex items-center justify-between gap-3.5"
-            >
-              <div className="min-w-0 flex-1 text-right">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <span className="text-[11px] font-bold text-[#8E3A7A] bg-[#FAF0F6] px-2 py-0.5 rounded-full">
-                    الدرس التالي
-                  </span>
-                  {nextLesson.durationSeconds > 0 && (
-                    <span className="text-[11px] text-[#6E4E65] inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {formatDuration(nextLesson.durationSeconds)}
-                    </span>
-                  )}
-                </div>
-                <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] truncate transition-colors">
-                  {nextLesson.title}
-                </div>
-              </div>
-              <span className="w-10 h-10 rounded-full bg-[#FAF0F6] text-[#8E3A7A] group-hover:bg-[#8E3A7A] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                <ChevronLeft className="w-5 h-5 transition-transform group-hover:-translate-x-0.5" />
-              </span>
-            </Link>
-          ) : queueToUse.length >= 3 ? (
-            <div className="px-5 py-3.5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/40 text-xs text-[#6E4E65] flex items-center justify-center">
-              وصلت إلى آخر درس مسجل في هذه المجموعة
-            </div>
-          ) : null}
-        </section>
-      )}
-
-      {/* 3. Related Lessons / Series Lessons (only when there are other lessons) */}
+      {/* Remaining Series Lessons Register */}
       {otherRelatedLessons.length > 0 && (
-        <section className="mt-14">
-          <div className="flex items-center justify-between gap-4 mb-6 pb-3 border-b border-[#EAD5E1]">
-            <div>
-              <h2 className="font-serif-arabic text-xl sm:text-2xl font-bold text-[#2B1626]">
-                {series ? `بقية دروس سلسلة: ${series.title}` : "دروس ومحاضرات أخرى مرتبطة بالموضوع"}
-              </h2>
-              <p className="text-xs text-[#6E4E65] mt-0.5">
-                {series ? "تابع بقية السلسلة بالترتيب" : "استمع إلى دروس أخرى في نفس الباب العلمي"}
-              </p>
+        <section className="bh-section bh-lessons-band">
+          <div className="bh-wrap">
+            <div className="bh-head">
+              <div>
+                <h2 className="bh-h2">
+                  {series
+                    ? `بقية دروس سلسلة «${series.title}»`
+                    : "دروس ومحاضرات أخرى مرتبطة بالموضوع"}
+                </h2>
+                <p className="bh-sub">
+                  {series
+                    ? "تابع بقية السلسلة بالترتيب"
+                    : "استمع إلى دروس أخرى في نفس الباب العلمي"}
+                </p>
+              </div>
+
+              {series && (
+                <Link href={`/series/${series.id}`} className="bh-link">
+                  <span>عرض فهرس السلسلة كاملة</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </Link>
+              )}
             </div>
 
-            {series && (
-              <Link
-                href={`/series/${series.id}`}
-                className="text-xs font-bold text-[#8E3A7A] hover:text-[#B8559B]"
-              >
-                عرض فهرس السلسلة كاملة
-              </Link>
-            )}
-          </div>
-
-          <div className="space-y-3.5">
-            {otherRelatedLessons.map((item) => (
-                <LessonRow
+            <ul className="bh-register">
+              {otherRelatedLessons.map((item) => (
+                <BotanicalLessonRow
                   key={item.id}
                   lesson={item}
                   series={series}
                   queue={relatedLessons}
-                  showEpisodeBadge={Boolean(series)}
+                  showDate
                 />
               ))}
+            </ul>
           </div>
         </section>
       )}

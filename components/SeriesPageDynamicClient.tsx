@@ -35,7 +35,6 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
   );
   const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);
 
-  // Always sync with the actual browser URL (critical when Cloudflare Worker serves placeholder.html)
   useEffect(() => {
     const syncPath = () => {
       if (typeof window !== "undefined") {
@@ -92,8 +91,8 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
   if (!series) return null;
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
+    <div className="bh-page flex-1 flex flex-col">
+      <Navbar siteName={data.settings.siteName} variant="botanical" />
       <SeriesDetailClient
         series={series}
         lessons={lessons}
@@ -101,7 +100,7 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
         allLessons={data.lessons}
         sheikhName={data.settings.sheikhName}
       />
-      <Footer settings={data.settings} />
-    </>
+      <Footer settings={data.settings} variant="botanical" />
+    </div>
   );
 }

@@ -1,0 +1,223 @@
+/* ==========================================================================
+   Botanical stationery — inner pages (/series/[id], /lessons/[id], 404, login)
+   and global sticky audio player bar. Uses the exact same cream/sage/rose
+   tokens and double-rule engraved stationery motifs as botanical-home.css.
+   ========================================================================== */
+
+/* ---------- Global Sticky Audio Player Bar ---------- */
+.bh-player {
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 50;
+  background-color: rgb(244 239 228 / 0.96);
+  background-image: url("/images/botanical/cotton-grain.webp");
+  background-size: 512px 512px;
+  border-top: 1px solid #3b5442;
+  box-shadow:
+    inset 0 6px 0 -5px #b4bea6,
+    0 -14px 36px -20px rgb(30 42 34 / 0.35);
+  backdrop-filter: saturate(1.1) blur(10px);
+  font-family: "Anzalahu Sans Web", "Tajawal", "Segoe UI", Tahoma, sans-serif;
+  color: #1e2a22;
+}
+
+.bh-player__play {
+  width: 3.35rem;
+  height: 3.35rem;
+  border-radius: 3px;
+  background: #8c3a50;
+  color: #fbf4ef;
+  border: 1px solid #74304a;
+  box-shadow:
+    inset 0 0 0 3px #8c3a50,
+    inset 0 0 0 4px rgb(251 244 239 / 0.55),
+    0 10px 22px -14px rgb(116 48 74 / 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 140ms ease;
+}
+.bh-player__play:hover {
+  background: #74304a;
+  box-shadow:
+    inset 0 0 0 3px #74304a,
+    inset 0 0 0 4px rgb(251 244 239 / 0.75),
+    0 12px 26px -14px rgb(116 48 74 / 0.9);
+}
+.bh-player__play:active {
+  transform: translateY(1px);
+}
+
+.bh-player__iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 2.65rem;
+  height: 2.65rem;
+  padding-inline: 0.6rem;
+  border-radius: 3px;
+  border: 1px solid #b4bea6;
+  background: #f4efe4;
+  color: #3b5442;
+  font-family: "Anzalahu Sans Web", "Tajawal", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.bh-player__iconbtn:hover {
+  background: #e8ecdf;
+  border-color: #3b5442;
+  color: #8c3a50;
+}
+.bh-player__iconbtn[data-active="true"] {
+  background: #f1dfdf;
+  border-color: #8c3a50;
+  color: #8c3a50;
+}
+
+.bh-player__ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.55rem;
+  height: 2.55rem;
+  padding-inline: 0.6rem;
+  border-radius: 999px;
+  color: #3b5442;
+  font-family: "Anzalahu Sans Web", "Tajawal", sans-serif;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.bh-player__ghost:hover:not(:disabled) {
+  background: #e8ecdf;
+  color: #8c3a50;
+}
+.bh-player__ghost:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.bh-player__popover {
+  border: 1px solid #3b5442;
+  background: #f4efe4;
+  box-shadow:
+    inset 0 0 0 3px #f4efe4,
+    inset 0 0 0 4px #b4bea6,
+    0 18px 36px -18px rgb(30 42 34 / 0.4);
+  border-radius: 3px;
+}
+
+/* ---------- Inner Page Botanical Layout Primitives ---------- */
+.bh-inner-hero {
+  position: relative;
+  background-color: #f1e1de;
+  background-image: url("/images/botanical/cotton-grain.webp");
+  background-size: 512px 512px;
+  border-bottom: 1px solid var(--accent);
+  padding-block: clamp(1.75rem, 4vw, 3rem) clamp(2.5rem, 5vw, 3.75rem);
+}
+.bh-inner-hero::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 6px;
+  border-top: 1px solid var(--accent-wash);
+  pointer-events: none;
+}
+
+.bh-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+.bh-crumb__nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.bh-crumb__nav a {
+  color: var(--text-ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 150ms ease;
+}
+.bh-crumb__nav a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.bh-inplayer {
+  margin-top: 1.75rem;
+  padding: clamp(1rem, 2.5vw, 1.4rem);
+  background-color: var(--bg-mist);
+  border: 1px solid var(--rule);
+  box-shadow: inset 0 0 0 4px var(--bg-mist), inset 0 0 0 5px rgb(180 190 166 / 0.45);
+}
+
+.bh-notebox {
+  padding: clamp(1.25rem, 3vw, 1.85rem);
+  background-color: var(--bg-mist);
+  border: 1px solid var(--rule);
+}
+
+.bh-prevnext {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+@media (min-width: 40rem) {
+  .bh-prevnext--2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.bh-prevnext__card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1rem 1.25rem;
+  background: var(--bg-paper);
+  border: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.bh-prevnext__card:hover {
+  background: var(--bg-mist);
+  border-color: var(--rule-strong);
+}
+.bh-prevnext__card--empty {
+  border-style: dashed;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.bh-filter-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.45rem 2.4rem 0.45rem 2.25rem;
+  background: var(--bg-paper);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+  transition: border-color 150ms ease;
+}
+.bh-filter-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}

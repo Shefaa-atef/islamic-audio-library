@@ -203,8 +203,22 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
       {/* Hero: the engraved garden wrapped by a cotton-paper band         */}
       {/* ================================================================= */}
       <section id="hero" className="bh-hero" aria-labelledby="bh-title">
-        <img
-          className="bh-art bh-art--iris"
+        <div
+          className="bh-iris"
+          onPointerMove={(event) => {
+            if (event.pointerType !== "mouse") return;
+            const art = event.currentTarget;
+            const bounds = art.getBoundingClientRect();
+            art.style.setProperty("--iris-x", `${event.clientX - bounds.left}px`);
+            art.style.setProperty("--iris-y", `${event.clientY - bounds.top}px`);
+            art.dataset.dots = "true";
+          }}
+          onPointerLeave={(event) => {
+            delete event.currentTarget.dataset.dots;
+          }}
+        >
+          <img
+          className="bh-iris__image"
           src="/images/botanical/iris-engraving-1400.jpg"
           srcSet="/images/botanical/iris-engraving-800.jpg 800w, /images/botanical/iris-engraving-1400.jpg 1400w"
           sizes="(max-width: 640px) 320px, 680px"
@@ -213,6 +227,17 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
           alt=""
           fetchPriority="high"
         />
+          <img
+          className="bh-iris__image bh-iris__dots"
+          src="/images/botanical/iris-engraving-1400.jpg"
+          srcSet="/images/botanical/iris-engraving-800.jpg 800w, /images/botanical/iris-engraving-1400.jpg 1400w"
+          sizes="(max-width: 640px) 320px, 680px"
+          width={1400}
+          height={1536}
+          alt=""
+          aria-hidden="true"
+        />
+        </div>
 
         <div className="bh-band bh-paper">
           <div className="bh-band__inner">
@@ -421,85 +446,87 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
         {/* ================================================================= */}
         {/* Latest lessons                                                    */}
         {/* ================================================================= */}
-        <section id="lessons" className="bh-section bh-wrap" aria-labelledby="bh-lessons-h">
-          <div className="bh-lessons-head">
-            <header className="bh-bandhead bh-bandhead--ink">
-              <h2 id="bh-lessons-h" className="bh-bandhead__title">
-                أحدث الدروس والمحاضرات
-              </h2>
-              <p className="bh-bandhead__sub">استمع مباشرة، أو حمّل الدرس بصيغة MP3</p>
-            </header>
+        <section id="lessons" className="bh-section bh-lessons-band" aria-labelledby="bh-lessons-h">
+          <div className="bh-wrap">
+            <div className="bh-lessons-head">
+              <header className="bh-bandhead bh-bandhead--ink">
+                <h2 id="bh-lessons-h" className="bh-bandhead__title">
+                  أحدث الدروس والمحاضرات
+                </h2>
+                <p className="bh-bandhead__sub">استمع مباشرة، أو حمّل الدرس بصيغة MP3</p>
+              </header>
 
-            {singleLessonsCount > 0 && (
-              <div className="bh-tabs" role="group" aria-label="تصفية الدروس">
-                <button
-                  type="button"
-                  className="bh-tab"
-                  aria-pressed={lessonTab === "all"}
-                  onClick={() => setLessonTab("all")}
-                >
-                  جميع الدروس ({ar(data.lessons.length)})
-                </button>
-                <button
-                  type="button"
-                  className="bh-tab"
-                  aria-pressed={lessonTab === "single"}
-                  onClick={() => setLessonTab("single")}
-                >
-                  دروس مفردة ({ar(singleLessonsCount)})
-                </button>
-              </div>
+              {singleLessonsCount > 0 && (
+                <div className="bh-tabs" role="group" aria-label="تصفية الدروس">
+                  <button
+                    type="button"
+                    className="bh-tab"
+                    aria-pressed={lessonTab === "all"}
+                    onClick={() => setLessonTab("all")}
+                  >
+                    جميع الدروس ({ar(data.lessons.length)})
+                  </button>
+                  <button
+                    type="button"
+                    className="bh-tab"
+                    aria-pressed={lessonTab === "single"}
+                    onClick={() => setLessonTab("single")}
+                  >
+                    دروس مفردة ({ar(singleLessonsCount)})
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {filteredLessons.length === 0 ? (
+              <div className="bh-empty">لا توجد دروس تطابق بحثك. امسح البحث لعرض أحدث الدروس.</div>
+            ) : (
+              <>
+                <ul className="bh-register">
+                  {paginatedLessons.map((lesson) => (
+                    <BotanicalLessonRow
+                      key={lesson.id}
+                      lesson={lesson}
+                      series={lesson.seriesId ? seriesMap.get(lesson.seriesId) : null}
+                      seriesPath={lesson.seriesId ? getSeriesPathLabel(data.series, lesson.seriesId) : undefined}
+                      queue={filteredLessons}
+                      showDate
+                    />
+                  ))}
+                </ul>
+
+                {filteredLessons.length > LESSONS_PER_PAGE && (
+                  <nav className="bh-pager" aria-label="صفحات الدروس">
+                    <div>
+                      الدروس <strong>{ar(pageStartIdx + 1)}–{ar(Math.min(pageStartIdx + LESSONS_PER_PAGE, filteredLessons.length))}</strong>{" "}
+                      من <strong>{ar(filteredLessons.length)}</strong> · صفحة {ar(currentLessonsPage)} من{" "}
+                      {ar(totalLessonsPages)}
+                    </div>
+                    <div className="bh-pager__btns">
+                      <button
+                        type="button"
+                        className="bh-btn bh-btn--quiet bh-btn--sm"
+                        disabled={currentLessonsPage <= 1}
+                        onClick={() => goToLessonsPage(currentLessonsPage - 1)}
+                      >
+                        <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                        السابق
+                      </button>
+                      <button
+                        type="button"
+                        className="bh-btn bh-btn--quiet bh-btn--sm"
+                        disabled={currentLessonsPage >= totalLessonsPages}
+                        onClick={() => goToLessonsPage(currentLessonsPage + 1)}
+                      >
+                        التالي
+                        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </nav>
+                )}
+              </>
             )}
           </div>
-
-          {filteredLessons.length === 0 ? (
-            <div className="bh-empty">لا توجد دروس تطابق بحثك. امسح البحث لعرض أحدث الدروس.</div>
-          ) : (
-            <>
-              <ul className="bh-register">
-                {paginatedLessons.map((lesson) => (
-                  <BotanicalLessonRow
-                    key={lesson.id}
-                    lesson={lesson}
-                    series={lesson.seriesId ? seriesMap.get(lesson.seriesId) : null}
-                    seriesPath={lesson.seriesId ? getSeriesPathLabel(data.series, lesson.seriesId) : undefined}
-                    queue={filteredLessons}
-                    showDate
-                  />
-                ))}
-              </ul>
-
-              {filteredLessons.length > LESSONS_PER_PAGE && (
-                <nav className="bh-pager" aria-label="صفحات الدروس">
-                  <div>
-                    الدروس <strong>{ar(pageStartIdx + 1)}–{ar(Math.min(pageStartIdx + LESSONS_PER_PAGE, filteredLessons.length))}</strong>{" "}
-                    من <strong>{ar(filteredLessons.length)}</strong> · صفحة {ar(currentLessonsPage)} من{" "}
-                    {ar(totalLessonsPages)}
-                  </div>
-                  <div className="bh-pager__btns">
-                    <button
-                      type="button"
-                      className="bh-btn bh-btn--quiet bh-btn--sm"
-                      disabled={currentLessonsPage <= 1}
-                      onClick={() => goToLessonsPage(currentLessonsPage - 1)}
-                    >
-                      <ChevronRight className="w-4 h-4" aria-hidden="true" />
-                      السابق
-                    </button>
-                    <button
-                      type="button"
-                      className="bh-btn bh-btn--quiet bh-btn--sm"
-                      disabled={currentLessonsPage >= totalLessonsPages}
-                      onClick={() => goToLessonsPage(currentLessonsPage + 1)}
-                    >
-                      التالي
-                      <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </nav>
-              )}
-            </>
-          )}
         </section>
       </div>
 

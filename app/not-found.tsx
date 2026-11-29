@@ -1,25 +1,27 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Headphones } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-[#FAF3F6]">
-      <div className="max-w-md w-full rounded-3xl border border-[#EBC6DD] bg-white p-8 text-center shadow-sm">
-        <div className="w-14 h-14 rounded-2xl bg-[#EBC6DD]/40 text-[#8E3A7A] flex items-center justify-center mx-auto mb-4">
-          <Headphones className="w-7 h-7" />
-        </div>
-        <h1 className="font-serif-arabic text-3xl font-bold text-[#8E3A7A]">الصفحة غير موجودة</h1>
-        <p className="mt-2 text-sm text-[#6E4E65] leading-relaxed">
+    <div className="bh-page bh-paper min-h-screen flex items-center justify-center px-5 py-16">
+      <div className="bh-plate max-w-lg w-full text-center">
+        <div className="text-sm font-medium text-[#3b5442]">٤٠٤</div>
+        <h1
+          className="mt-2 text-4xl sm:text-5xl font-normal text-[#8c3a50] leading-tight"
+          style={{ fontFamily: '"Anzalahu Thulth Web", "Markazi Text", serif' }}
+        >
+          الصفحة غير موجودة
+        </h1>
+        <p className="mt-3 text-lg text-[#4c5a4d] leading-relaxed" style={{ fontFamily: '"Markazi Text", serif' }}>
           عذراً، لم نتمكن من العثور على الدرس أو السلسلة التي تبحث عنها.
         </p>
-        <Link
-          href="/"
-          className="mt-6 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#8E3A7A] hover:bg-[#6F2B5F] text-white text-sm font-medium transition-colors"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>العودة إلى المكتبة الرئيسية</span>
-        </Link>
+        <div className="mt-7">
+          <Link href="/" className="bh-btn bh-btn--primary bh-btn--sm">
+            <ArrowRight className="w-4 h-4" />
+            <span>العودة إلى المكتبة الرئيسية</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

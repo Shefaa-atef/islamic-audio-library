@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Bell, Calendar, Clock, ExternalLink, Megaphone, Video, X } from "lucide-react";
+import { Bell, X } from "lucide-react";
 import type { SiteNotification } from "@/lib/types";
 import { formatArabicDate } from "@/lib/format";
 import { ShareMenu } from "./ShareMenu";
@@ -20,7 +20,7 @@ function formatArabicTime(timeStr?: string): string {
 }
 
 /** tone="botanical" restyles only the trigger for the homepage; default unchanged. */
-export function NotificationBell({ tone = "default" }: { tone?: "default" | "botanical" } = {}) {
+export function NotificationBell({ tone = "default", showLabel = false }: { tone?: "default" | "botanical"; showLabel?: boolean } = {}) {
   const bot = tone === "botanical";
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<SiteNotification[]>([]);
@@ -98,6 +98,7 @@ export function NotificationBell({ tone = "default" }: { tone?: "default" | "bot
         title="الإشعارات واللقاءات الإيمانية"
       >
         <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+        {showLabel && <span>الإشعارات والإعلانات</span>}
         {unreadCount > 0 && (
           <span
             className={
@@ -112,15 +113,10 @@ export function NotificationBell({ tone = "default" }: { tone?: "default" | "bot
       </button>
 
       {open && (
-        <div className="absolute left-0 mt-2.5 w-[min(92vw,24rem)] rounded-2xl border border-[#EAD5E1] bg-white shadow-[0_18px_48px_rgba(43,22,38,0.16)] overflow-hidden z-50 text-right">
+        <div role="region" aria-label="الإشعارات واللقاءات الإيمانية" className="bh-notification-panel absolute left-0 mt-2.5 w-[min(92vw,24rem)] rounded-2xl border border-[#EAD5E1] bg-white shadow-[0_18px_48px_rgba(43,22,38,0.16)] overflow-hidden z-50 text-right">
           {/* Header */}
-          <div className="px-4 py-3 bg-gradient-to-l from-[#FAF3F6] to-[#EBF4EE]/70 border-b border-[#EAD5E1] flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Bell className="w-4 h-4 text-[#8E3A7A]" />
-              <span className="font-serif-arabic text-base font-bold text-[#2B1626]">
-                الإشعارات واللقاءات الإيمانية
-              </span>
-            </div>
+          <div className="bh-notice-head px-4 py-3 bg-gradient-to-l from-[#FAF3F6] to-[#EBF4EE]/70 border-b border-[#EAD5E1] flex items-center justify-between gap-2">
+            <h2 className="notice-heading">الإشعارات واللقاءات الإيمانية</h2>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -132,7 +128,7 @@ export function NotificationBell({ tone = "default" }: { tone?: "default" | "bot
           </div>
 
           {/* Body with clear visible divider line between notifications */}
-          <div className="max-h-[28rem] overflow-y-auto divide-y-2 divide-[#DFC1D3]">
+          <div className="bh-notice-list max-h-[28rem] overflow-y-auto">
             {notifications.length === 0 ? (
               <div className="p-8 text-center text-xs sm:text-sm text-[#6E4E65]">
                 لا توجد إعلانات أو لقاءات نشطة في الوقت الحالي.
@@ -154,96 +150,38 @@ export function NotificationBell({ tone = "default" }: { tone?: "default" | "bot
                   : `${shareTitle}${item.message ? `\n${item.message}` : ""}\nمنصة الأستاذة فاطمة حجازي «أنزله بعلمه»`;
 
                 return (
-                  <div
-                    key={item.id}
-                    className={`p-4 transition-colors ${
-                      isMeeting ? "bg-[#F7FBF8]/70" : "bg-white"
-                    }`}
-                  >
-                    {/* Type Badge + Date */}
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                          isMeeting
-                            ? "bg-[#EBF4EE] text-[#2E5741] border-[#C8DFCF]"
-                            : "bg-[#FAF3F6] text-[#8E3A7A] border-[#EBC6DD]"
-                        }`}
-                      >
-                        {isMeeting ? (
-                          <>
-                            <Video className="w-3 h-3" />
-                            <span>لقاء إيماني</span>
-                          </>
-                        ) : (
-                          <>
-                            <Megaphone className="w-3 h-3" />
-                            <span>إعلان</span>
-                          </>
-                        )}
-                      </span>
-
-                      <span className="text-[10px] text-[#82607A]">
-                        {formatArabicDate(item.createdAt.slice(0, 10))}
-                      </span>
+                  <article className="notice-entry" key={item.id}>
+                    <div className="notice-byline">
+                      <span>{isMeeting ? "لقاء إيماني" : "إعلان"}</span>
+                      {!isMeeting && (
+                        <time dateTime={item.createdAt}>نُشر في {formatArabicDate(item.createdAt.slice(0, 10))}</time>
+                      )}
                     </div>
-
-                    {/* Title */}
-                    {item.title && (
-                      <h4 className="font-serif-arabic text-base font-bold text-[#2B1626] leading-snug">
-                        {item.title}
-                      </h4>
-                    )}
-
-                    {/* Meeting Date & Time */}
+                    {item.title && <h3>{item.title}</h3>}
                     {isMeeting && (item.meetingDate || item.meetingTime) && (
-                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-[#2E5741] font-semibold bg-white border border-[#C8DFCF]/80 rounded-xl px-3 py-2">
-                        {item.meetingDate && (
-                          <span className="inline-flex items-center gap-1">
-                            <Calendar className="w-3.5 h-3.5 text-[#3D6B52]" />
-                            {formatArabicDate(item.meetingDate)}
-                          </span>
-                        )}
-                        {item.meetingTime && (
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5 text-[#8E3A7A]" />
-                            {formatArabicTime(item.meetingTime)}
-                          </span>
-                        )}
+                      <div className="notice-schedule">
+                        <strong>موعد اللقاء</strong>
+                        {item.meetingDate && <time dateTime={item.meetingDate}>{formatArabicDate(item.meetingDate)}</time>}
+                        {item.meetingDate && item.meetingTime && <span aria-hidden="true">·</span>}
+                        {item.meetingTime && <bdi>{formatArabicTime(item.meetingTime)}</bdi>}
                       </div>
                     )}
-
-                    {/* Message / Details */}
-                    {item.message && (
-                      <p className="mt-2 text-xs sm:text-sm text-[#5C3D55] leading-relaxed whitespace-pre-line">
-                        {item.message}
-                      </p>
-                    )}
-
-                    {/* Actions: Zoom Join CTA + Share Button */}
-                    <div className="mt-3 space-y-2">
+                    {item.message && <p className="notice-message">{item.message}</p>}
+                    <div className="notice-actions">
                       {isMeeting && item.zoomUrl && (
-                        <a
-                          href={item.zoomUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-xl bg-[#2E5741] hover:bg-[#234432] text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
-                        >
-                          <Video className="w-4 h-4" />
-                          <span>الانضمام إلى اللقاء عبر Zoom</span>
-                          <ExternalLink className="w-3.5 h-3.5 opacity-80" />
-                        </a>
+                        <a href={item.zoomUrl} target="_blank" rel="noreferrer">الانضمام عبر Zoom</a>
                       )}
-
                       <ShareMenu
                         title={shareTitle}
                         path={isMeeting && item.zoomUrl ? item.zoomUrl : "/"}
                         customText={shareCustomText}
-                        label={isMeeting ? "مشاركة رابط الاجتماع" : "مشاركة الإعلان"}
+                        label={isMeeting ? "مشاركة اللقاء" : "مشاركة الإعلان"}
+                        triggerClassName="notice-share"
                         variant="button"
                         inline
                       />
                     </div>
-                  </div>
+                  </article>
                 );
               })
             )}

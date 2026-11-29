@@ -162,8 +162,8 @@ export function ShareMenu({
   const triggerClass = triggerClassName
     ? triggerClassName
     : variant === "button"
-      ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EAD5E1] bg-white text-xs sm:text-sm font-semibold text-[#8E3A7A] hover:bg-[#FAF3F6] hover:border-[#8E3A7A]/60 transition-colors cursor-pointer shadow-2xs"
-      : "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[#6E4E65] hover:text-[#8E3A7A] hover:bg-[#FAF3F6] transition-colors cursor-pointer";
+      ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[3px] border border-[#3b5442] bg-[#f4efe4] text-xs sm:text-sm font-semibold text-[#3b5442] hover:bg-[#e8ecdf] hover:text-[#8c3a50] transition-colors cursor-pointer"
+      : "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[#4c5a4d] hover:text-[#8c3a50] hover:bg-[#e8ecdf] transition-colors cursor-pointer";
 
   const menuContent = (
     <div
@@ -179,11 +179,11 @@ export function ShareMenu({
       }
       className={
         inline
-          ? "mt-2 w-full rounded-2xl border border-[#EAD5E1] bg-white shadow-sm p-2 text-right"
-          : "w-56 rounded-2xl border border-[#EAD5E1] bg-white shadow-[0_14px_38px_rgba(43,22,38,0.16)] p-2 text-right"
+          ? "mt-2 w-full rounded-[3px] border border-[#3b5442] bg-[#f4efe4] shadow-sm p-2 text-right"
+          : "w-56 rounded-[3px] border border-[#3b5442] bg-[#f4efe4] shadow-[0_14px_38px_rgba(30,42,34,0.2)] p-2 text-right"
       }
     >
-      <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#82607A] border-b border-[#FAF3F6] mb-1">
+      <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#3b5442] border-b border-[#b4bea6] mb-1">
         مشاركة عبر
       </div>
 

@@ -859,7 +859,7 @@ export function AdminDashboardClient({
   ].filter((t) => t.visible);
 
   return (
-    <div className="min-h-screen bg-[#FAF3F6] pb-28">
+    <div className="library-admin min-h-screen bg-[#FAF3F6] pb-28">
       {/* Top Admin Header */}
       <header className="bg-gradient-to-l from-[#6F2B5F] via-[#8E3A7A] to-[#B8559B] text-white border-b border-[#6F2B5F]">
         <div className="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">

@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { ScrollEntrances } from "@/components/ScrollEntrances";
+import "@/components/botanical/botanical-home.css";
+import "@/components/botanical/botanical-sections.css";
+import "@/components/botanical/botanical-lessons.css";
+import "@/components/botanical/botanical-pages.css";
 import { AudioPlayerProvider } from "@/components/AudioPlayerContext";
 import { AudioPlayerBar } from "@/components/AudioPlayerBar";
 
@@ -122,6 +127,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body className="min-h-screen flex flex-col">
+        <ScrollEntrances />
         <AudioPlayerProvider>
           <div className="flex-1 flex flex-col">{children}</div>
           <AudioPlayerBar />

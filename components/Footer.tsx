@@ -49,33 +49,30 @@ export function Footer({
   const k = bot ? BOTANICAL : DEFAULT;
 
   if (bot) {
-    // Homepage footer: one centred column, quiet and soft.
     return (
-      <footer className={`bh-footer ${currentLesson ? "pb-28" : "pb-10"}`}>
+      <footer id="footer" className={`bh-footer ${currentLesson ? "pb-44" : "pb-5"}`}>
         <div className="bh-footer__inner">
           <img src="/images/logo-anzalahu.png" alt="" width={64} height={64} className="bh-footer__logo" />
           <div className="bh-footer__name">الأستاذة فاطمة حجازي</div>
           <div className="bh-footer__motto">«أنزله بعلمه» — منصة الدروس والشروحات المنهجية</div>
-          <p className="bh-footer__about">
-            منصة علمية ودعوية مباركة تعنى بنشر شروحات القرآن الكريم والسنة النبوية، العقيدة، الفقه،
-            الرقائق وتزكية النفوس، والتربية الإيمانية للأستاذة فاطمة حجازي.
-          </p>
-          <div className="bh-footer__contact">
-            {settings.telegramUrl ? (
-              <a href={settings.telegramUrl} target="_blank" rel="noreferrer" className="bh-btn bh-btn--quiet bh-btn--sm">
-                <Send className="w-4 h-4" aria-hidden="true" />
-                <span>قناة التيليجرام الرسمية</span>
-              </a>
-            ) : null}
-            <button type="button" onClick={() => setContactOpen(true)} className="bh-btn bh-btn--quiet bh-btn--sm">
-              <Mail className="w-4 h-4" aria-hidden="true" />
-              <span>تواصل معنا عبر البريد</span>
-            </button>
-          </div>
           <p className="bh-footer__waqf">جُعل هذا الموقع وقفاً خالصاً لوجه الله تعالى ونفعاً لعموم المسلمين</p>
-          <p className="bh-footer__copy">
-            جميع الحقوق محفوظة © {new Date().getFullYear()} — منصة الأستاذة فاطمة حجازي «أنزله بعلمه»
-          </p>
+          <div className="bh-footer__base">
+            <div className="bh-footer__contact">
+              {settings.telegramUrl ? (
+                <a href={settings.telegramUrl} target="_blank" rel="noreferrer" className="bh-btn bh-btn--quiet bh-btn--sm">
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <span>قناة التيليجرام الرسمية</span>
+                </a>
+              ) : null}
+              <button type="button" onClick={() => setContactOpen(true)} className="bh-btn bh-btn--quiet bh-btn--sm">
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>تواصل معنا عبر البريد</span>
+              </button>
+            </div>
+            <p className="bh-footer__copy">
+              جميع الحقوق محفوظة © {new Date().getFullYear()} — منصة الأستاذة فاطمة حجازي «أنزله بعلمه»
+            </p>
+          </div>
         </div>
         <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
       </footer>

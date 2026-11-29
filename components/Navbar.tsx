@@ -63,7 +63,7 @@ const BOTANICAL = {
   betaPill: "bh-beta__pill",
   link: "bh-nav-link",
   menuBtn: "bh-menu-btn",
-  drawer: "bh-drawer md:hidden",
+  drawer: "bh-drawer lg:hidden",
   drawerLink: "bh-drawer-link",
   betaClose: "bh-beta__close absolute left-2 sm:left-3 cursor-pointer",
 };
@@ -82,10 +82,7 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
   const bot = variant === "botanical";
   const k = bot ? BOTANICAL : DEFAULT;
 
-  return (
-    <header className={k.header}>
-      {/* Subtle Beta Announcement Strip */}
-      {betaBannerVisible && (
+  const banner = betaBannerVisible && (
         <div className={k.beta}>
           <div className="max-w-6xl mx-auto px-4 py-1.5 flex items-center justify-center gap-2.5 text-[11px] sm:text-xs relative">
             <span className={k.betaPill}>
@@ -93,7 +90,8 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
               <span>نسخة تجريبية</span>
             </span>
             <p className="text-white/95 leading-snug text-center pl-6 sm:pl-0">
-              يجري حالياً استكمال المادة العلمية وإضافة المزايا الجديدة تمهيداً للانطلاق الرسمي قريباً؛ نسعد بملاحظاتكم واقتراحاتكم.
+              {bot && <span className="sm:hidden">نضيف دروساً جديدة تباعاً.</span>}
+              <span className={bot ? "hidden sm:inline" : undefined}>يجري حالياً استكمال المادة العلمية وإضافة المزايا الجديدة تمهيداً للانطلاق الرسمي قريباً؛ نسعد بملاحظاتكم واقتراحاتكم.</span>
             </p>
             <button
               type="button"
@@ -105,9 +103,14 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
             </button>
           </div>
         </div>
-      )}
+  );
 
-      <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between gap-4">
+  return (
+    <header className={k.header}>
+      {/* Subtle Beta Announcement Strip */}
+      <div className="hidden md:block">{banner}</div>
+
+      <div className={`max-w-6xl mx-auto px-4 h-20 flex items-center justify-between gap-4 ${bot ? "bh-header__bar" : ""}`}>
         {/* Logo and Brand */}
         <Link
           href="/"
@@ -123,7 +126,8 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
                 height={48}
                 className="w-11 h-11 sm:w-12 sm:h-12 shrink-0 object-contain"
               />
-              <span className="flex flex-col">
+              <span className="bh-brand-name md:hidden">أنزله بعلمه</span>
+              <span className="hidden md:flex flex-col">
                 <span className="bh-brand-name">الأستاذة فاطمة حجازي</span>
                 <span className="bh-brand-sub hidden sm:block">أنزله بعلمه · المكتبة الصوتية</span>
               </span>
@@ -134,7 +138,7 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
         </Link>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-1.5 lg:gap-2 text-sm">
+        <nav className={`hidden ${bot ? "lg:flex" : "md:flex"} items-center gap-1.5 lg:gap-2 text-sm`}>
           {MAIN_NAV_ITEMS.map((item) => (
             <Link
               key={item.href}
@@ -165,19 +169,18 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
         </nav>
 
         {/* Mobile menu button + Notifications Bell */}
-        <div className="flex md:hidden items-center gap-2">
-          {onSearchClick && (
-            <button
-              type="button"
-              onClick={onSearchClick}
-              className={k.menuBtn}
-              aria-label="البحث في المكتبة"
-              data-search-trigger=""
-            >
-              <Search className="w-5 h-5" />
-            </button>
+        <div className={`flex ${bot ? "lg:hidden bh-header__controls" : "md:hidden"} items-center gap-2`}>
+          {bot && (
+            <div className="hidden md:flex items-center gap-2">
+              {onSearchClick && (
+                <button type="button" className={k.menuBtn} aria-label="البحث في المكتبة"
+                  data-search-trigger="" onClick={onSearchClick}>
+                  <Search size={20} />
+                </button>
+              )}
+              <NotificationBell tone="botanical" />
+            </div>
           )}
-          <NotificationBell tone={bot ? "botanical" : "default"} />
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -193,6 +196,21 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className={k.drawer}>
+          <div className="md:hidden">
+          <div className="py-2">
+            <div className="bh-brand-name">{siteName}</div>
+            <div className="bh-brand-sub">أنزله بعلمه · المكتبة الصوتية</div>
+          </div>
+          <div className="mobile-menu-tools">
+            {onSearchClick && (
+              <button type="button" data-search-trigger="" onClick={() => {
+                setMobileMenuOpen(false);
+                onSearchClick();
+              }}><Search size={18} /> البحث في المكتبة</button>
+            )}
+            <NotificationBell tone={bot ? "botanical" : "default"} showLabel />
+          </div>
+          </div>
           <nav className="flex flex-col gap-2">
             {MAIN_NAV_ITEMS.map((item) => (
               <Link
@@ -209,6 +227,7 @@ export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarP
               </Link>
             ))}
           </nav>
+          <div className="md:hidden">{banner}</div>
         </div>
       )}
     </header>
