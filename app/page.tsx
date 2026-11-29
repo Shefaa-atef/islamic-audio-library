@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HomeLibraryClient } from "@/components/HomeLibraryClient";
 import fallbackData from "@/data/db.json";
+import "@/components/botanical/botanical-home.css";
 
 export default function HomePage() {
   const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);
@@ -22,10 +23,10 @@ export default function HomePage() {
   }, []);
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
+    <div className="bh-page flex-1 flex flex-col">
+      <Navbar siteName={data.settings.siteName} variant="botanical" />
       <HomeLibraryClient data={data} />
-      <Footer settings={data.settings} />
-    </>
+      <Footer settings={data.settings} variant="botanical" />
+    </div>
   );
 }

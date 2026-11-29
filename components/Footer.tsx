@@ -9,23 +9,68 @@ import { ContactModal } from "./ContactModal";
 import { MAIN_NAV_ITEMS, handleSmartNavScroll, renderNavIcon } from "./Navbar";
 import { useAudioPlayer } from "./AudioPlayerContext";
 
-export function Footer({ settings }: { settings: SiteSettings }) {
+const DEFAULT = {
+  footer: "mt-10 border-t border-[#EAD5E1] bg-gradient-to-b from-[#FAF3F6] to-[#F5E6EE] pt-10 transition-all",
+  grid: "grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-[#EAD5E1]",
+  about: "text-xs sm:text-sm text-[#5C3D55] leading-relaxed max-w-md",
+  h4: "font-serif-arabic text-base font-bold text-[#8E3A7A]",
+  list: "space-y-2 text-xs sm:text-sm text-[#5C3D55]",
+  navLink: "hover:text-[#8E3A7A] transition-colors flex items-center gap-1.5",
+  tg: "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#EAD5E1] text-[#8E3A7A] hover:bg-[#FAF3F6] font-semibold transition-all shadow-2xs",
+  mail: "inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] hover:bg-[#D9EBDF] font-semibold transition-all shadow-2xs cursor-pointer",
+  bottom: "pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6E4E65]",
+  waqf: "flex items-center gap-1.5 text-[11px] text-[#3D6B52] font-semibold",
+};
+
+const BOTANICAL = {
+  footer: "bh-footer bh-paper",
+  grid: "bh-footer__grid",
+  about: "bh-footer__about",
+  h4: "bh-footer__h",
+  list: "bh-footer__list",
+  navLink: "bh-footer__link",
+  tg: "bh-btn bh-btn--quiet bh-btn--sm",
+  mail: "bh-btn bh-btn--quiet bh-btn--sm",
+  bottom: "bh-footer__bottom",
+  waqf: "bh-footer__waqf",
+};
+
+export function Footer({
+  settings,
+  variant = "default",
+}: {
+  settings: SiteSettings;
+  /** "botanical" is the homepage stationery look; other pages keep the default. */
+  variant?: "default" | "botanical";
+}) {
   const [contactOpen, setContactOpen] = useState(false);
   const { currentLesson } = useAudioPlayer();
+  const bot = variant === "botanical";
+  const k = bot ? BOTANICAL : DEFAULT;
 
   return (
     <footer
-      className={`mt-10 border-t border-[#EAD5E1] bg-gradient-to-b from-[#FAF3F6] to-[#F5E6EE] pt-10 transition-all ${
+      className={`${k.footer} ${
         currentLesson ? "pb-28" : "pb-8"
       }`}
     >
       <div className="max-w-6xl mx-auto px-4">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-[#EAD5E1]">
+        <div className={k.grid}>
           {/* Column 1: Identity & Description */}
           <div className="md:col-span-2 space-y-4">
-            <LogoAnzalahu variant="footer" />
-            <p className="text-xs sm:text-sm text-[#5C3D55] leading-relaxed max-w-md">
+            {bot ? (
+              <div className="flex items-center gap-3">
+                <img src="/images/logo-anzalahu.png" alt="" width={48} height={48} className="w-12 h-12 object-contain shrink-0" />
+                <div>
+                  <div className="bh-brand-name">الأستاذة فاطمة حجازي</div>
+                  <div className="bh-brand-sub">«أنزله بعلمه» — منصة الدروس والشروحات المنهجية</div>
+                </div>
+              </div>
+            ) : (
+              <LogoAnzalahu variant="footer" />
+            )}
+            <p className={k.about}>
               منصة علمية ودعوية مباركة تعنى بنشر شروحات القرآن الكريم والسنة النبوية، العقيدة، الفقه،
               الرقائق وتزكية النفوس، والتربية الإيمانية للأستاذة فاطمة حجازي.
             </p>
@@ -33,18 +78,18 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           {/* Column 2: Navigation Links (Synced automatically with top Navbar) */}
           <div className="space-y-3">
-            <h4 className="font-serif-arabic text-base font-bold text-[#8E3A7A]">
+            <h4 className={k.h4}>
               أقسام المنصة
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#5C3D55]">
+            <ul className={k.list}>
               {MAIN_NAV_ITEMS.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     onClick={(e) => handleSmartNavScroll(e, item.href)}
-                    className="hover:text-[#8E3A7A] transition-colors flex items-center gap-1.5"
+                    className={k.navLink}
                   >
-                    {renderNavIcon(item.icon, "w-3.5 h-3.5")}
+                    {!bot && renderNavIcon(item.icon, "w-3.5 h-3.5")}
                     <span>{item.label}</span>
                   </Link>
                 </li>
@@ -54,19 +99,19 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
           {/* Column 3: Communication */}
           <div className="space-y-3">
-            <h4 className="font-serif-arabic text-base font-bold text-[#8E3A7A]">
+            <h4 className={k.h4}>
               التواصل
             </h4>
-            <ul className="space-y-2.5 text-xs sm:text-sm text-[#5C3D55]">
+            <ul className={k.list}>
               {settings.telegramUrl ? (
                 <li>
                   <a
                     href={settings.telegramUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#EAD5E1] text-[#8E3A7A] hover:bg-[#FAF3F6] font-semibold transition-all shadow-2xs"
+                    className={k.tg}
                   >
-                    <Send className="w-3.5 h-3.5 text-[#3D6B52]" />
+                    <Send className={bot ? "w-4 h-4" : "w-3.5 h-3.5 text-[#3D6B52]"} />
                     <span>قناة التيليجرام الرسمية</span>
                   </a>
                 </li>
@@ -76,9 +121,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
                 <button
                   type="button"
                   onClick={() => setContactOpen(true)}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] hover:bg-[#D9EBDF] font-semibold transition-all shadow-2xs cursor-pointer"
+                  className={k.mail}
                 >
-                  <Mail className="w-3.5 h-3.5 text-[#3D6B52]" />
+                  <Mail className={bot ? "w-4 h-4" : "w-3.5 h-3.5 text-[#3D6B52]"} />
                   <span>تواصل معنا عبر البريد</span>
                 </button>
               </li>
@@ -87,12 +132,12 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </div>
 
         {/* Bottom Copyright Row */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#6E4E65]">
+        <div className={k.bottom}>
           <div>
             جميع الحقوق محفوظة © {new Date().getFullYear()} — منصة الأستاذة فاطمة حجازي «أنزله بعلمه»
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-[#3D6B52] font-semibold">
-            <Sparkles className="w-3.5 h-3.5 text-[#3D6B52]" />
+          <div className={k.waqf}>
+            {!bot && <Sparkles className="w-3.5 h-3.5 text-[#3D6B52]" />}
             <span>جُعل هذا الموقع وقفاً خالصاً لوجه الله تعالى ونفعاً لعموم المسلمين</span>
           </div>
         </div>

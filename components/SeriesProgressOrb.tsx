@@ -7,6 +7,8 @@ interface SeriesProgressOrbProps {
   completedCount: number;
   totalCount: number;
   variant?: "hero" | "compact";
+  /** "botanical" restyles for the homepage; default keeps the original look. */
+  tone?: "default" | "botanical";
 }
 
 function getMotivationalMessage(pct: number): string {
@@ -21,7 +23,9 @@ export function SeriesProgressOrb({
   completedCount,
   totalCount,
   variant = "hero",
+  tone = "default",
 }: SeriesProgressOrbProps) {
+  const bot = tone === "botanical";
   const safeTotal = Math.max(0, totalCount);
   const safeCompleted = Math.min(safeTotal, Math.max(0, completedCount));
   const pct = safeTotal > 0 ? Math.round((safeCompleted / safeTotal) * 100) : 0;
@@ -44,20 +48,20 @@ export function SeriesProgressOrb({
         <svg width={size} height={size} className="-rotate-90">
           <defs>
             <linearGradient id="orb-grad-prog-sm" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#8E3A7A" />
-              <stop offset="100%" stopColor="#B8559B" />
+              <stop offset="0%" stopColor={bot ? "#8C3A50" : "#8E3A7A"} />
+              <stop offset="100%" stopColor={bot ? "#8C3A50" : "#B8559B"} />
             </linearGradient>
             <linearGradient id="orb-grad-done-sm" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#2E5741" />
-              <stop offset="100%" stopColor="#4F8A6A" />
+              <stop offset="0%" stopColor={bot ? "#3B5442" : "#2E5741"} />
+              <stop offset="100%" stopColor={bot ? "#3B5442" : "#4F8A6A"} />
             </linearGradient>
           </defs>
           <circle
             cx={size / 2}
             cy={size / 2}
             r={r}
-            fill={isDone ? "#EBF4EE" : "#FAF3F6"}
-            stroke={isDone ? "#C8DFCF" : "#EAD5E1"}
+            fill={bot ? "transparent" : isDone ? "#EBF4EE" : "#FAF3F6"}
+            stroke={bot ? "#D8DFCC" : isDone ? "#C8DFCF" : "#EAD5E1"}
             strokeWidth={stroke}
           />
           <circle
@@ -75,11 +79,54 @@ export function SeriesProgressOrb({
         </svg>
         <span
           className={`absolute text-[10px] font-extrabold leading-none ${
-            isDone ? "text-[#2E5741]" : "text-[#8E3A7A]"
+            bot ? (isDone ? "text-[#3B5442]" : "text-[#8C3A50]") : isDone ? "text-[#2E5741]" : "text-[#8E3A7A]"
           }`}
         >
           {pct}%
         </span>
+      </div>
+    );
+  }
+
+  if (bot) {
+    const bSize = 92;
+    const bStroke = 3;
+    const br = (bSize - bStroke) / 2 - 4;
+    const bCirc = 2 * Math.PI * br;
+    const bOffset = bCirc - (pct / 100) * bCirc;
+    return (
+      <div className="flex items-center gap-5">
+        <div className="relative shrink-0" style={{ width: bSize, height: bSize }}>
+          <svg width={bSize} height={bSize} className="-rotate-90" aria-hidden="true">
+            <circle cx={bSize / 2} cy={bSize / 2} r={br + 4} fill="none" stroke="#B4BEA6" strokeWidth={1} />
+            <circle cx={bSize / 2} cy={bSize / 2} r={br} fill="none" stroke="#D8DFCC" strokeWidth={bStroke} />
+            <circle
+              cx={bSize / 2}
+              cy={bSize / 2}
+              r={br}
+              fill="none"
+              stroke={isDone ? "#3B5442" : "#8C3A50"}
+              strokeWidth={bStroke}
+              strokeLinecap="round"
+              strokeDasharray={bCirc}
+              strokeDashoffset={bOffset}
+              className="transition-all duration-700 ease-out"
+            />
+          </svg>
+          <span
+            className="absolute inset-0 flex items-center justify-center text-[#1E2A22]"
+            style={{ fontFamily: "var(--font-text)", fontWeight: 600, fontSize: "1.6rem", lineHeight: 1 }}
+          >
+            {pct.toLocaleString("ar-EG")}٪
+          </span>
+        </div>
+        <div className="min-w-0">
+          <div style={{ fontFamily: "var(--font-text)", fontWeight: 600, fontSize: "1.35rem", lineHeight: 1.3 }}>
+            تقدّمك: {safeCompleted.toLocaleString("ar-EG")} من {safeTotal.toLocaleString("ar-EG")}{" "}
+            {safeTotal === 1 ? "درس" : "درساً"}
+          </div>
+          <p className="mt-1 text-[0.9375rem] leading-relaxed text-[#4C5A4D]">{getMotivationalMessage(pct)}</p>
+        </div>
       </div>
     );
   }

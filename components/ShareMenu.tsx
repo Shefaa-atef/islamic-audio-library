@@ -12,6 +12,8 @@ interface ShareMenuProps {
   variant?: "subtle" | "button";
   align?: "left" | "right";
   inline?: boolean;
+  /** Optional trigger styling override; the default variants are unchanged when omitted. */
+  triggerClassName?: string;
 }
 
 export function ShareMenu({
@@ -22,6 +24,7 @@ export function ShareMenu({
   variant = "subtle",
   align = "left",
   inline = false,
+  triggerClassName,
 }: ShareMenuProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -156,8 +159,9 @@ export function ShareMenu({
     }
   };
 
-  const triggerClass =
-    variant === "button"
+  const triggerClass = triggerClassName
+    ? triggerClassName
+    : variant === "button"
       ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EAD5E1] bg-white text-xs sm:text-sm font-semibold text-[#8E3A7A] hover:bg-[#FAF3F6] hover:border-[#8E3A7A]/60 transition-colors cursor-pointer shadow-2xs"
       : "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[#6E4E65] hover:text-[#8E3A7A] hover:bg-[#FAF3F6] transition-colors cursor-pointer";
 

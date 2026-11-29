@@ -19,7 +19,9 @@ function formatArabicTime(timeStr?: string): string {
   return `${hour12}:${String(m).padStart(2, "0")} ${period}`;
 }
 
-export function NotificationBell() {
+/** tone="botanical" restyles only the trigger for the homepage; default unchanged. */
+export function NotificationBell({ tone = "default" }: { tone?: "default" | "botanical" } = {}) {
+  const bot = tone === "botanical";
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<SiteNotification[]>([]);
   const [seenIds, setSeenIds] = useState<Set<string>>(new Set());
@@ -88,12 +90,22 @@ export function NotificationBell() {
         onClick={handleToggle}
         aria-label="الإشعارات والإعلانات"
         aria-expanded={open}
-        className="relative p-2.5 rounded-xl border border-[#EAD5E1] bg-white/90 hover:bg-[#FAF3F6] hover:border-[#8E3A7A]/60 text-[#8E3A7A] transition-all cursor-pointer shadow-2xs"
+        className={
+          bot
+            ? "bh-menu-btn relative cursor-pointer"
+            : "relative p-2.5 rounded-xl border border-[#EAD5E1] bg-white/90 hover:bg-[#FAF3F6] hover:border-[#8E3A7A]/60 text-[#8E3A7A] transition-all cursor-pointer shadow-2xs"
+        }
         title="الإشعارات واللقاءات الإيمانية"
       >
         <Bell className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
         {unreadCount > 0 && (
-          <span className="absolute -top-1.5 -left-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#8E3A7A] text-white text-[10px] font-bold flex items-center justify-center shadow-xs ring-2 ring-[#FAF3F6] animate-pulse">
+          <span
+            className={
+              bot
+                ? "absolute -top-1 -left-1 min-w-[20px] h-[20px] px-1 rounded-full bg-[#8C3A50] text-white text-[11px] font-semibold flex items-center justify-center ring-2 ring-[#F4EFE4]"
+                : "absolute -top-1.5 -left-1.5 min-w-[19px] h-[19px] px-1 rounded-full bg-[#8E3A7A] text-white text-[10px] font-bold flex items-center justify-center shadow-xs ring-2 ring-[#FAF3F6] animate-pulse"
+            }
+          >
             {unreadCount}
           </span>
         )}
