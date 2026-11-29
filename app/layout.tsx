@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./editorial-home.css";
 import { AudioPlayerProvider } from "@/components/AudioPlayerContext";
 import { AudioPlayerBar } from "@/components/AudioPlayerBar";
+import { EditorialCursor } from "@/components/editorial/EditorialCursor";
+import { ReadingProgressRibbon } from "@/components/editorial/EditorialMotion";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.fatimahijazi.com"),
@@ -123,8 +126,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen flex flex-col">
         <AudioPlayerProvider>
+          <ReadingProgressRibbon />
           <div className="flex-1 flex flex-col">{children}</div>
           <AudioPlayerBar />
+          <EditorialCursor />
         </AudioPlayerProvider>
       </body>
     </html>

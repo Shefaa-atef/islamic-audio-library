@@ -158,8 +158,8 @@ export function ShareMenu({
 
   const triggerClass =
     variant === "button"
-      ? "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#EAD5E1] bg-white text-xs sm:text-sm font-semibold text-[#8E3A7A] hover:bg-[#FAF3F6] hover:border-[#8E3A7A]/60 transition-colors cursor-pointer shadow-2xs"
-      : "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[#6E4E65] hover:text-[#8E3A7A] hover:bg-[#FAF3F6] transition-colors cursor-pointer";
+      ? "min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#D5D1C7] bg-[#FAF7F1] text-[13px] font-medium text-[#55614E] hover:border-[#7A4254] hover:text-[#7A4254] transition-colors cursor-pointer"
+      : "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[#69665D] hover:text-[#7A4254] hover:bg-[#EFE2E5]/50 transition-colors cursor-pointer";
 
   const menuContent = (
     <div
@@ -175,11 +175,11 @@ export function ShareMenu({
       }
       className={
         inline
-          ? "mt-2 w-full rounded-2xl border border-[#EAD5E1] bg-white shadow-sm p-2 text-right"
-          : "w-56 rounded-2xl border border-[#EAD5E1] bg-white shadow-[0_14px_38px_rgba(43,22,38,0.16)] p-2 text-right"
+          ? "mt-2 w-full rounded-[16px] border border-[#D8D0C2] bg-[#FAF7F1] shadow-sm p-2 text-right"
+          : "w-56 rounded-[16px] border border-[#D8D0C2] bg-[#FAF7F1] shadow-[0_14px_38px_rgba(46,45,40,0.16)] p-2 text-right"
       }
     >
-      <div className="px-2.5 py-1.5 text-[11px] font-bold text-[#82607A] border-b border-[#FAF3F6] mb-1">
+      <div className="px-2.5 py-1.5 text-[11px] font-medium text-[#69665D] border-b border-[#E7E2D8] mb-1">
         مشاركة عبر
       </div>
 
@@ -286,7 +286,7 @@ export function ShareMenu({
         aria-haspopup="menu"
         title="مشاركة عبر التطبيقات"
       >
-        <Share2 className="w-3.5 h-3.5 text-[#B8559B]" />
+        <Share2 className="w-3.5 h-3.5 text-[#7A4254]" />
         <span>{label}</span>
       </button>
 

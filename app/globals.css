@@ -34,15 +34,25 @@
     direction: rtl;
     scroll-behavior: smooth;
     scroll-padding-top: 10rem;
-    background-color: var(--color-bg-main);
+    background-color: #F5F1E9;
   }
 
   body {
-    background-color: var(--color-bg-main);
-    color: var(--ink-primary);
-    font-family: var(--font-tajawal), "Segoe UI", Tahoma, sans-serif;
+    background-color: #F5F1E9;
+    color: #2E2D28;
+    font-family: "Lama Sans", var(--font-tajawal), "Segoe UI", Tahoma, sans-serif;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #E7CDD3;
+    color: #461E2B;
+  }
+
+  ::-moz-selection {
+    background-color: #E7CDD3;
+    color: #461E2B;
   }
 
   h1,
@@ -57,13 +67,13 @@
 /* خلفيات انسيابية ناعمة مستوحاة من الطبيعة والسكينة */
 .floral-ambient-bg {
   background-image:
-    radial-gradient(at 0% 0%, rgba(235, 198, 221, 0.4) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(61, 107, 82, 0.12) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(250, 243, 246, 0.85) 0px, transparent 100%);
+    radial-gradient(at 0% 0%, rgba(235, 217, 221, 0.4) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(85, 97, 78, 0.12) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(245, 241, 233, 0.85) 0px, transparent 100%);
 }
 
 .organic-lines-pattern {
-  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238E3A7A' stroke-opacity='0.035' stroke-width='1'%3E%3Cpath d='M0 40 Q 20 20, 40 40 T 80 40' /%3E%3Cpath d='M40 0 Q 60 20, 40 40 T 40 80' /%3E%3Ccircle cx='40' cy='40' r='12' /%3E%3C/g%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%237A4254' stroke-opacity='0.035' stroke-width='1'%3E%3Cpath d='M0 40 Q 20 20, 40 40 T 80 40' /%3E%3Cpath d='M40 0 Q 60 20, 40 40 T 40 80' /%3E%3Ccircle cx='40' cy='40' r='12' /%3E%3C/g%3E%3C/svg%3E");
 }
 
 /* Custom Audio Range Input */
@@ -75,24 +85,24 @@ input[type="range"].audio-range {
 }
 
 input[type="range"].audio-range::-webkit-slider-runnable-track {
-  height: 6px;
+  height: 7px;
   border-radius: 999px;
 }
 
 input[type="range"].audio-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
-  background: #8E3A7A;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(142, 58, 122, 0.35);
-  margin-top: -4px;
+  background: #7A4254;
+  border: 2.5px solid #FAF7F1;
+  box-shadow: 0 1px 5px rgba(122, 66, 84, 0.35);
+  margin-top: -5px;
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 input[type="range"].audio-range:hover::-webkit-slider-thumb {
-  transform: scale(1.2);
-  background: #B8559B;
+  transform: scale(1.18);
+  background: #5E2F3F;
 }

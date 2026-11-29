@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { DatabasePayload } from "@/lib/types";
-import { Navbar } from "./Navbar";
-import { Footer } from "./Footer";
+import { EditorialNavbar } from "./editorial/EditorialNavbar";
+import { EditorialFooter } from "./editorial/EditorialFooter";
 import { SeriesDetailClient } from "./SeriesDetailClient";
 import fallbackData from "@/data/db.json";
 
@@ -34,8 +34,8 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
     typeof window !== "undefined" ? window.location.pathname : ""
   );
   const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  // Always sync with the actual browser URL (critical when Cloudflare Worker serves placeholder.html)
   useEffect(() => {
     const syncPath = () => {
       if (typeof window !== "undefined") {
@@ -92,8 +92,12 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
   if (!series) return null;
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
+    <div className="editorial-root min-h-screen flex flex-col">
+      <EditorialNavbar
+        data={data}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
       <SeriesDetailClient
         series={series}
         lessons={lessons}
@@ -101,7 +105,7 @@ export function SeriesPageDynamicClient({ initialId }: { initialId: string }) {
         allLessons={data.lessons}
         sheikhName={data.settings.sheikhName}
       />
-      <Footer settings={data.settings} />
-    </>
+      <EditorialFooter settings={data.settings} />
+    </div>
   );
 }

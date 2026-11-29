@@ -3,8 +3,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import type { DatabasePayload } from "@/lib/types";
-import { Navbar } from "./Navbar";
-import { Footer } from "./Footer";
+import { EditorialNavbar } from "./editorial/EditorialNavbar";
+import { EditorialFooter } from "./editorial/EditorialFooter";
 import { LessonDetailClient } from "./LessonDetailClient";
 import fallbackData from "@/data/db.json";
 
@@ -28,6 +28,7 @@ export function LessonPageDynamicClient({ initialId }: { initialId: string }) {
     typeof window !== "undefined" ? window.location.pathname : ""
   );
   const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const syncPath = () => {
@@ -84,15 +85,19 @@ export function LessonPageDynamicClient({ initialId }: { initialId: string }) {
   if (!lesson) return null;
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
+    <div className="editorial-root min-h-screen flex flex-col">
+      <EditorialNavbar
+        data={data}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+      />
       <LessonDetailClient
         lesson={lesson}
         series={series}
         relatedLessons={relatedLessons}
         sheikhName={data.settings.sheikhName}
       />
-      <Footer settings={data.settings} />
-    </>
+      <EditorialFooter settings={data.settings} />
+    </div>
   );
 }

@@ -1,0 +1,860 @@
+/* ============================================================================
+   Historic Feminine Botanical Editorial Homepage — منصة «أنزله بعلمه»
+   One continuous cold-press cotton paper surface — scoped exclusively to `/`
+   Fonts: Thmanyah Serif Display + Thmanyah Serif Text + Amiri Quran + Aref Ruqaa + Lama Sans
+   ============================================================================ */
+
+@font-face {
+  font-family: "Thmanyah Display";
+  src: url("/fonts/thmanyahserifdisplay-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Display";
+  src: url("/fonts/thmanyahserifdisplay-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Display";
+  src: url("/fonts/thmanyahserifdisplay-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Display";
+  src: url("/fonts/thmanyahserifdisplay-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Text";
+  src: url("/fonts/thmanyahseriftext-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Text";
+  src: url("/fonts/thmanyahseriftext-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Local";
+  src: url("/fonts/Amiri-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Local";
+  src: url("/fonts/Amiri-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Quran Local";
+  src: url("/fonts/AmiriQuran-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aref Ruqaa Local";
+  src: url("/fonts/ArefRuqaa-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Arabic Local";
+  src: url("/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================================
+   Heirloom Cotton Paper + Muted Botanical Sage + Dusty Rose Palette
+   ============================================================================ */
+
+.editorial-root {
+  --ed-paper: #F5F1E9;
+  --ed-paper-soft: #FAF7F1;
+  --ed-sage-wash: #E4E7DE;
+  --ed-sage-mid: #95A188;
+  --ed-sage-deep: #55614E;
+  --ed-sage-darker: #3F4939;
+  --ed-rose-dusty: #C799A3;
+  --ed-rose-wash: #EFE2E5;
+  --ed-berry-faded: #7A4254;
+  --ed-berry-deep: #5E2F3F;
+  --ed-taupe-gold: #B39D7B;
+  --ed-hairline: #DCD7CC;
+  --ed-hairline-sage: #C7CDC0;
+  --ed-ink: #2E2D28;
+  --ed-ink-soft: #57554D;
+  --ed-ink-muted: #76736A;
+
+  --font-ed-display: "Thmanyah Display", "Amiri Local", Georgia, serif;
+  --font-ed-serif: "Thmanyah Text", "TS Kairouan", "Amiri Local", Georgia, serif;
+  --font-ed-ui: "Lama Sans", "IBM Plex Arabic Local", "Tajawal", sans-serif;
+  --font-ed-quran: "Amiri Quran Local", "Amiri Local", Georgia, serif;
+  --font-ed-script: "Aref Ruqaa Local", "TS Kairouan", serif;
+
+  font-family: var(--font-ed-ui);
+  color: var(--ed-ink);
+  background-color: var(--ed-paper);
+  overflow-x: clip;
+}
+
+html[data-editorial-home="true"],
+html[data-editorial-home="true"] body {
+  background-color: #F5F1E9;
+  color: #2E2D28;
+  overflow-x: clip;
+}
+
+.editorial-paper-canvas {
+  background-color: #F5F1E9;
+  background-image:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(255, 253, 249, 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 15% 28%, rgba(239, 226, 229, 0.32), transparent 65%),
+    radial-gradient(ellipse 65% 28% at 88% 72%, rgba(228, 231, 222, 0.35), transparent 65%),
+    url("/images/editorial/cotton-paper.webp");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 560px 560px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+.editorial-sage-band {
+  background-color: rgba(224, 229, 218, 0.52);
+  background-image:
+    linear-gradient(180deg, rgba(245, 241, 233, 0.35) 0%, transparent 10%, transparent 90%, rgba(245, 241, 233, 0.35) 100%),
+    url("/images/editorial/cotton-paper.webp");
+  background-size: 100% 100%, 560px 560px;
+  background-blend-mode: normal, multiply;
+}
+
+.editorial-rose-band {
+  background-color: rgba(235, 217, 221, 0.56);
+  background-image:
+    radial-gradient(ellipse 75% 80% at 85% 25%, rgba(250, 247, 241, 0.52), transparent 68%),
+    radial-gradient(ellipse 65% 75% at 15% 80%, rgba(224, 229, 218, 0.45), transparent 68%),
+    url("/images/editorial/cotton-paper.webp");
+  background-size: 100% 100%, 100% 100%, 560px 560px;
+  background-blend-mode: normal, normal, multiply;
+}
+
+/* Typography role utilities */
+.font-ed-display {
+  font-family: var(--font-ed-display);
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+.font-ed-serif {
+  font-family: var(--font-ed-serif);
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+.font-ed-quote {
+  font-family: "Amiri Local", "Amiri", Georgia, serif;
+  font-feature-settings: "liga" 1, "calt" 1, "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-ed-ui {
+  font-family: var(--font-ed-ui);
+}
+
+.font-ed-quran {
+  font-family: var(--font-ed-quran);
+  font-feature-settings: "liga" 1, "calt" 1, "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-ed-script {
+  font-family: var(--font-ed-script);
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+/* Seamless botanical optical integration into cotton paper */
+.botanical-paper-blend {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Heirloom Dusty-Rose Manuscript Text Selection */
+.editorial-root ::selection {
+  background-color: #E7CDD3;
+  color: #461E2B;
+}
+
+.editorial-root ::-moz-selection {
+  background-color: #E7CDD3;
+  color: #461E2B;
+}
+
+/* Popover crisp museum entrance */
+@keyframes edPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ed-popover-in {
+  animation: edPopoverIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Harmonize shared NotificationBell trigger cleanly on cotton paper */
+.editorial-bell-wrap>div>button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Clean borderless editorial ShareMenu trigger inside lesson rows (zero pill clutter!) */
+.editorial-share-wrap button {
+  min-height: 38px;
+  border-radius: 2px !important;
+  border: none !important;
+  background-color: transparent !important;
+  color: #69665D !important;
+  padding: 0.35rem 0.6rem !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  font-family: var(--font-ed-ui) !important;
+}
+
+.editorial-share-wrap button:hover {
+  color: #7A4254 !important;
+  background-color: rgba(239, 226, 229, 0.45) !important;
+}
+
+/* Harmonize sticky AudioPlayerBar on the homepage only */
+html[data-editorial-home="true"] .fixed.bottom-0.inset-x-0.z-50 {
+  background-color: rgba(250, 247, 241, 0.96) !important;
+  border-top: 1px solid #D5D0C5 !important;
+  box-shadow: 0 -8px 30px rgba(46, 45, 40, 0.08) !important;
+}
+
+html[data-editorial-home="true"] input[type="range"].audio-range::-webkit-slider-thumb {
+  background: #7A4254;
+  border-color: #FAF7F1;
+}
+
+/* Accessible focus rings */
+.editorial-root a:focus-visible,
+.editorial-root button:focus-visible,
+.editorial-root input:focus-visible:not(#editorial-library-search) {
+  outline: 2px solid #7A4254;
+  outline-offset: 2px;
+}
+
+@keyframes editorialRise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ed-reveal {
+  animation: editorialRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ed-reveal-1 {
+  animation-delay: 0.12s;
+}
+
+.ed-reveal-2 {
+  animation-delay: 0.22s;
+}
+
+/* ============================================================================
+   Hero Ink-Draw Botanical Arch & Watercolor Rose Bloom
+   ============================================================================ */
+
+@keyframes edInkDraw {
+  from {
+    stroke-dashoffset: 1600;
+    opacity: 0.25;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes edRoseBloom {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes edPearlFade {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+
+.ed-arch-stroke-outer {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 0;
+  animation: edInkDraw 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.ed-arch-stroke-inner {
+  stroke-dasharray: 1600;
+  stroke-dashoffset: 0;
+  animation: edInkDraw 1.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+
+.ed-arch-pearl {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: edPearlFade 0.6s ease 0.85s both;
+}
+
+.ed-rose-bloom {
+  animation: edRoseBloom 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+/* ============================================================================
+   Silk Top Reading Progress Thread
+   ============================================================================ */
+
+.ed-reading-track {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  height: 2px;
+  z-index: 70;
+  pointer-events: none;
+  background: transparent;
+}
+
+.ed-reading-bar {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: right center;
+  background: linear-gradient(to left, #B39D7B 0%, #C799A3 48%, #7A4254 100%);
+  will-change: transform;
+}
+
+/* ============================================================================
+   Museum & Editorial On-Scroll Choreography (Clip-Path Unmask, Paper Folio,
+   Botanical Arch Bloom, Staggered Ledger Rows)
+   Note: Outer .ed-sr is always unclipped so IntersectionObserver accurately
+   observes its true layout box; .ed-sr-inner performs the visual reveal.
+   ============================================================================ */
+
+.ed-sr-inner {
+  will-change: transform, opacity, clip-path;
+  transition-property: transform, opacity, clip-path;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Editorial Curtain Unmask (Headings & Titles) */
+.ed-sr[data-reveal="unmask"] > .ed-sr-inner {
+  transition-duration: 0.92s;
+}
+
+.ed-sr[data-reveal="unmask"][data-visible="false"] > .ed-sr-inner {
+  opacity: 0;
+  transform: translateY(18px);
+  clip-path: inset(0 0 100% 0);
+}
+
+.ed-sr[data-reveal="unmask"][data-visible="true"] > .ed-sr-inner {
+  opacity: 1;
+  transform: translateY(0);
+  clip-path: inset(0 0 0% 0);
+}
+
+/* 2. Heirloom Stationery Folio Unfurl */
+.ed-sr[data-reveal="folio"] > .ed-sr-inner {
+  transition-duration: 0.92s;
+}
+
+.ed-sr[data-reveal="folio"][data-visible="false"] > .ed-sr-inner {
+  opacity: 0;
+  transform: translateY(24px) scale(0.988);
+}
+
+.ed-sr[data-reveal="folio"][data-visible="true"] > .ed-sr-inner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 3. Botanical Arch Soft Bloom */
+.ed-sr[data-reveal="arch"] > .ed-sr-inner {
+  transition-duration: 0.85s;
+}
+
+.ed-sr[data-reveal="arch"][data-visible="false"] > .ed-sr-inner {
+  opacity: 0;
+  transform: translateY(20px) scale(0.96);
+}
+
+.ed-sr[data-reveal="arch"][data-visible="true"] > .ed-sr-inner {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* 4. Staggered Ledger Line Settlement */
+.ed-sr[data-reveal="ledger"] > .ed-sr-inner {
+  transition-duration: 0.72s;
+}
+
+.ed-sr[data-reveal="ledger"][data-visible="false"] > .ed-sr-inner {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.ed-sr[data-reveal="ledger"][data-visible="true"] > .ed-sr-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 5. Quiet Editorial Fade */
+.ed-sr[data-reveal="fade"] > .ed-sr-inner {
+  transition-duration: 0.78s;
+}
+
+.ed-sr[data-reveal="fade"][data-visible="false"] > .ed-sr-inner {
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+.ed-sr[data-reveal="fade"][data-visible="true"] > .ed-sr-inner {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============================================================================
+   Bespoke "Illuminated Qalam & Rub el Hizb" Editorial Cursor
+   Active strictly on fine-pointer desktops; yields to native I-beam on inputs
+   ============================================================================ */
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-editorial-cursor="true"],
+  html[data-editorial-cursor="true"] body,
+  html[data-editorial-cursor="true"] a,
+  html[data-editorial-cursor="true"] button,
+  html[data-editorial-cursor="true"] [role="button"] {
+    cursor: none !important;
+  }
+
+  html[data-editorial-cursor="true"] input,
+  html[data-editorial-cursor="true"] textarea,
+  html[data-editorial-cursor="true"] select {
+    cursor: text !important;
+  }
+
+  html[data-editorial-cursor="true"] input[type="range"] {
+    cursor: ew-resize !important;
+  }
+
+  /* Avoid duplicate centered pill underneath the floating "تكبير" cursor seal */
+  html[data-editorial-cursor="true"] .ed-mindmap-hover-pill {
+    display: none !important;
+  }
+}
+
+.ed-cursor-trail,
+.ed-cursor-pulse,
+.ed-cursor-compass,
+.ed-cursor-qalam {
+  position: fixed;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-editorial-cursor="true"] .ed-cursor-trail {
+    display: block;
+    z-index: 99996;
+  }
+
+  html[data-editorial-cursor="true"] .ed-cursor-pulse,
+  html[data-editorial-cursor="true"] .ed-cursor-compass,
+  html[data-editorial-cursor="true"] .ed-cursor-qalam {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* 1. Click 8-Pointed Antique-Gold Star Bloom */
+@keyframes edStarPulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.35) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35) rotate(28deg);
+  }
+}
+
+.ed-cursor-pulse {
+  z-index: 99997;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  will-change: transform;
+}
+
+.ed-cursor-pulse > svg {
+  opacity: 0;
+  transform-origin: center;
+}
+
+.ed-cursor-pulse.ed-pulse-active > svg {
+  animation: edStarPulse 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 2. Zero-Lag Sculpted Calligraphy Qalam Nib Pointer (exact tip anchored at 0,0) */
+.ed-cursor-qalam {
+  z-index: 99999;
+  width: 26px;
+  height: 26px;
+  margin-left: -2px;
+  margin-top: -2px;
+  opacity: 0;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 5px rgba(46, 45, 40, 0.22));
+  transition: opacity 0.18s ease;
+}
+
+.ed-cursor-qalam > svg {
+  transform-origin: 2px 2px;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ed-cursor-qalam[data-visible="true"] {
+  opacity: 1;
+}
+
+.ed-qalam-body {
+  fill: #6E3B4C;
+  stroke: #B39D7B;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+.ed-qalam-slit {
+  stroke: #E8D7B7;
+  transition: stroke 0.25s ease;
+}
+
+.ed-qalam-eye {
+  fill: #FAF7F1;
+  stroke: #C5AE87;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+
+/* Hovering interactive links/buttons: nib gleams in antique gold (scaled strictly on inner SVG!) */
+.ed-cursor-qalam[data-mode="link"] > svg,
+.ed-cursor-qalam[data-mode="explore"] > svg {
+  transform: scale(1.08);
+}
+
+.ed-cursor-qalam[data-mode="link"] .ed-qalam-body,
+.ed-cursor-qalam[data-mode="explore"] .ed-qalam-body {
+  fill: #C5AE87;
+  stroke: #6E3B4C;
+}
+
+.ed-cursor-qalam[data-mode="link"] .ed-qalam-slit,
+.ed-cursor-qalam[data-mode="explore"] .ed-qalam-slit {
+  stroke: #6E3B4C;
+}
+
+.ed-cursor-qalam[data-mode="link"] .ed-qalam-eye,
+.ed-cursor-qalam[data-mode="explore"] .ed-qalam-eye {
+  fill: #FAF7F1;
+  stroke: #6E3B4C;
+}
+
+.ed-cursor-qalam[data-mode="listen"],
+.ed-cursor-qalam[data-mode="zoom"],
+.ed-cursor-qalam[data-mode="text"] {
+  opacity: 0;
+}
+
+.ed-cursor-qalam[data-mode="listen"] > svg,
+.ed-cursor-qalam[data-mode="zoom"] > svg,
+.ed-cursor-qalam[data-mode="text"] > svg {
+  transform: scale(0.72);
+}
+
+.ed-cursor-qalam[data-pressed="true"] > svg {
+  transform: scale(0.88) rotate(-5deg);
+}
+
+/* 3. Trailing Islamic Rub el Hizb Filigree Compass & Archival Seals */
+.ed-cursor-compass {
+  z-index: 99998;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+  transition:
+    opacity 0.25s ease,
+    width 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+    margin 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ed-cursor-compass[data-visible="true"] {
+  opacity: 1;
+}
+
+.ed-cursor-compass-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ed-compass-sq-a {
+  stroke: rgba(179, 157, 123, 0.52);
+  fill: transparent;
+  transition: stroke 0.28s ease, fill 0.28s ease;
+}
+
+.ed-compass-sq-b {
+  stroke: rgba(122, 66, 84, 0.32);
+  fill: transparent;
+  transition: stroke 0.28s ease, fill 0.28s ease;
+}
+
+.ed-compass-ring {
+  stroke: transparent;
+  fill: transparent;
+  transition: stroke 0.28s ease, fill 0.28s ease;
+}
+
+/* Luminous open-center Rub el Hizb rosette on links/buttons — zero haze over text */
+.ed-cursor-compass[data-mode="link"] {
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+}
+
+.ed-cursor-compass[data-mode="link"] .ed-compass-sq-a {
+  stroke: rgba(197, 174, 135, 0.92);
+}
+
+.ed-cursor-compass[data-mode="link"] .ed-compass-sq-b {
+  stroke: rgba(122, 66, 84, 0.55);
+}
+
+.ed-cursor-compass[data-mode="explore"] {
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+}
+
+.ed-cursor-compass[data-mode="explore"] .ed-compass-sq-a {
+  stroke: rgba(212, 190, 152, 0.95);
+}
+
+.ed-cursor-compass[data-mode="explore"] .ed-compass-sq-b {
+  stroke: rgba(149, 161, 136, 0.72);
+}
+
+/* Illuminated Octagonal Ivory Archival Seal (Strictly on circular Play medallions & Mind Maps) */
+.ed-cursor-compass[data-mode="listen"],
+.ed-cursor-compass[data-mode="zoom"] {
+  width: 76px;
+  height: 76px;
+  margin-left: -38px;
+  margin-top: -38px;
+  filter: drop-shadow(0 8px 20px rgba(122, 66, 84, 0.18));
+}
+
+.ed-cursor-compass[data-mode="listen"] .ed-compass-sq-a,
+.ed-cursor-compass[data-mode="zoom"] .ed-compass-sq-a {
+  fill: rgba(250, 247, 241, 0.95);
+  stroke: rgba(122, 66, 84, 0.72);
+}
+
+.ed-cursor-compass[data-mode="listen"] .ed-compass-sq-b,
+.ed-cursor-compass[data-mode="zoom"] .ed-compass-sq-b {
+  fill: rgba(250, 247, 241, 0.95);
+  stroke: rgba(197, 174, 135, 0.85);
+}
+
+.ed-cursor-compass[data-mode="listen"] .ed-compass-ring,
+.ed-cursor-compass[data-mode="zoom"] .ed-compass-ring {
+  fill: rgba(250, 247, 241, 0.96);
+  stroke: rgba(197, 174, 135, 0.52);
+}
+
+.ed-cursor-compass[data-mode="text"] {
+  opacity: 0;
+}
+
+.ed-cursor-compass[data-pressed="true"] .ed-cursor-compass-svg {
+  scale: 0.86;
+}
+
+.ed-cursor-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Lama Sans", "IBM Plex Arabic Local", "Tajawal", sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #7A4254;
+  letter-spacing: 0;
+  opacity: 0;
+  transform: scale(0.84);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ed-cursor-compass[data-mode="listen"] .ed-cursor-label,
+.ed-cursor-compass[data-mode="zoom"] .ed-cursor-label {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-reveal,
+  .ed-reveal-1,
+  .ed-reveal-2,
+  .ed-arch-stroke-outer,
+  .ed-arch-stroke-inner,
+  .ed-arch-pearl,
+  .ed-rose-bloom {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .ed-sr-inner {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+  }
+
+  .ed-cursor-trail,
+  .ed-cursor-pulse,
+  .ed-cursor-compass,
+  .ed-cursor-qalam {
+    display: none !important;
+  }
+}
