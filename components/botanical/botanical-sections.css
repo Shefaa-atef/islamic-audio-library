@@ -1,0 +1,494 @@
+/* ==========================================================================
+   Botanical homepage, part 2: figures, series plates, quote marks, search panel.
+   Loaded after botanical-home.css; same `bh-` scope and tokens.
+   ========================================================================== */
+
+/* ---------- the library in two figures, set in cartouche frames ---------- */
+
+.bh-figures {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1.25rem, 4vw, 2.75rem);
+  padding-block: clamp(2.75rem, 6vw, 4.25rem) clamp(2.25rem, 5vw, 3.5rem);
+  padding-inline: var(--gutter);
+}
+.bh-figure {
+  position: relative;
+  width: clamp(13.5rem, 24vw, 17rem);
+  aspect-ratio: 240 / 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--text-ink);
+}
+.bh-figure__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bh-cart__fill {
+  fill: var(--bg-paper);
+}
+.bh-figure--sage .bh-cart__fill {
+  fill: #e6ebdd;
+}
+.bh-figure--rose {
+  color: var(--accent);
+}
+.bh-figure--rose .bh-cart__fill {
+  fill: #f4e3e1;
+}
+.bh-figure__seal {
+  position: absolute;
+  top: -0.85rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--bg-paper);
+}
+.bh-figure__num {
+  position: relative;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 4.5vw, 3.5rem);
+  line-height: 1;
+  color: currentColor;
+  font-variant-numeric: tabular-nums;
+}
+.bh-figure__label {
+  position: relative;
+  margin-top: 0.3rem;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+.bh-filter-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.5rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--accent-wash);
+  background: #f8ecea;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+.bh-filter-note strong {
+  color: var(--accent);
+}
+
+/* ---------- series: herbarium plates on a blush ground, edge to edge ---------- */
+
+.bh-plates-band {
+  --blush: #f1e1de;
+  position: relative;
+  background-color: var(--blush);
+  background-image: url("/images/botanical/cotton-grain.webp");
+  background-size: 512px 512px;
+  border-block: 1px solid var(--accent);
+  padding-block: clamp(3.75rem, 8vw, 6.5rem);
+  scroll-margin-top: 9rem;
+}
+.bh-plates-band::before,
+.bh-plates-band::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid var(--accent-wash);
+  pointer-events: none;
+}
+.bh-plates-band::before {
+  top: 6px;
+}
+.bh-plates-band::after {
+  bottom: 6px;
+}
+.bh-bandhead {
+  text-align: center;
+  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+}
+.bh-bandhead__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  line-height: 1.35;
+  color: var(--accent);
+  text-wrap: balance;
+}
+.bh-bandhead__sub {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-text);
+  font-size: clamp(1.25rem, 2vw, 1.45rem);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.bh-plates {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+}
+.bh-plate {
+  position: relative;
+  display: grid;
+  gap: clamp(1.5rem, 3.5vw, 3.25rem);
+  padding: clamp(1.75rem, 3.5vw, 3rem);
+  background-color: var(--bg-paper);
+  background-image: url("/images/botanical/cotton-grain.webp");
+  background-size: 512px 512px;
+  border: 1px solid var(--accent);
+  box-shadow: 0 26px 44px -34px rgb(116 48 74 / 0.55);
+}
+.bh-plate::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--accent-wash);
+  pointer-events: none;
+}
+@media (min-width: 52rem) {
+  .bh-plate {
+    grid-template-columns: clamp(12rem, 20vw, 16rem) minmax(0, 1fr);
+  }
+}
+.bh-plate__seal {
+  position: absolute;
+  top: -0.9rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 1.8rem;
+  height: 1.8rem;
+  padding: 3px;
+  border-radius: 999px;
+  color: var(--accent);
+  background: var(--blush);
+}
+
+/* the vignette sits in a round-headed arch, like a garden window */
+.bh-plate__arch {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 19rem;
+  padding: 2.25rem 1rem 0;
+  overflow: hidden;
+  border-radius: 999px 999px 3px 3px;
+  background: #e6ebdd;
+  border: 1px solid var(--rule-strong);
+  box-shadow: inset 0 0 0 5px #e6ebdd, inset 0 0 0 6px var(--rule);
+}
+.bh-plate__arch img {
+  display: block;
+  width: auto;
+  height: 100%;
+  max-height: 23rem;
+  max-width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+
+.bh-plate__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.bh-plate__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--text-ink);
+}
+.bh-plate__meta > * + *::before {
+  content: "·";
+  margin-inline-end: 0.6rem;
+  color: var(--rule-strong);
+}
+.bh-plate__ongoing {
+  color: var(--accent);
+  font-weight: 600;
+}
+.bh-plate__done {
+  color: var(--text-ink);
+  font-weight: 600;
+}
+.bh-plate__path {
+  margin-top: 0.35rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.bh-plate__title {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.75rem, 5vw, 4rem);
+  line-height: 1.3;
+}
+.bh-plate__title a {
+  color: var(--text-ink);
+  text-decoration: none;
+  transition: color 160ms var(--ease-out);
+}
+.bh-plate__title a:hover {
+  color: var(--accent);
+}
+.bh-plate__desc {
+  margin: 0.25rem 0 0;
+  max-width: 52ch;
+  font-family: var(--font-text);
+  font-size: clamp(1.25rem, 1.8vw, 1.4rem);
+  line-height: 1.6;
+  color: var(--text-secondary);
+  text-wrap: pretty;
+}
+
+/* a printed table of contents with dotted leaders */
+.bh-contents {
+  margin-top: 1.75rem;
+}
+.bh-contents__title {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+.bh-contents__title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--accent-wash);
+}
+.bh-contents__list {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: grid;
+  column-gap: 2.75rem;
+}
+@media (min-width: 48rem) {
+  .bh-contents__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.bh-contents__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding-block: 0.55rem;
+  text-decoration: none;
+  color: inherit;
+}
+.bh-contents__name {
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 1.4rem;
+  line-height: 1.3;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+  transition: color 160ms var(--ease-out);
+}
+.bh-contents__dots {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted var(--rule);
+  transform: translateY(-0.35em);
+  transition: border-color 160ms var(--ease-out);
+}
+.bh-contents__count {
+  flex: none;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+.bh-contents__count em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--text-ink);
+}
+.bh-contents__row:hover .bh-contents__name {
+  color: var(--accent);
+}
+.bh-contents__row:hover .bh-contents__dots {
+  border-color: var(--accent-wash);
+}
+.bh-contents__more {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+
+.bh-plate__foot {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+.bh-plate__progress {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+.bh-plate__progress strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ---------- quote marks: leaves arranged as guillemets ---------- */
+
+.bh-qmark {
+  position: absolute;
+  width: clamp(4.25rem, 7.5vw, 6.5rem);
+  height: auto;
+  pointer-events: none;
+}
+.bh-qmark__leaf {
+  fill: var(--accent-wash);
+}
+.bh-qmark__rib {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.bh-qmark--open {
+  top: -1rem;
+  inset-inline-start: clamp(-8rem, -8.5vw, -5rem);
+}
+.bh-qmark--close {
+  bottom: 0.25rem;
+  inset-inline-end: 0;
+}
+.bh-words__text {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+}
+
+/* ---------- search panel (opened from the header) ---------- */
+
+.bh-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.bh-sheet__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(30 42 34 / 0.38);
+}
+.bh-sheet__panel {
+  position: relative;
+  max-height: min(88vh, 46rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-bottom: 1px solid var(--rule-strong);
+  box-shadow: inset 0 -7px 0 -6px var(--rule), 0 30px 60px -30px rgb(30 42 34 / 0.55);
+  padding-block: 1.5rem 2rem;
+}
+.bh-sheet__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bh-sheet__panel {
+    animation: bh-sheet-in 320ms var(--ease-out) both;
+  }
+  .bh-sheet__backdrop {
+    animation: bh-fade-in 240ms var(--ease-out) both;
+  }
+}
+@keyframes bh-sheet-in {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes bh-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 40rem) {
+  .bh-figures {
+    gap: 1.25rem 0.75rem;
+  }
+  .bh-figure {
+    width: calc(50% - 0.5rem);
+    max-width: 11rem;
+  }
+  .bh-figure__num {
+    font-size: 2.3rem;
+  }
+  .bh-figure__label {
+    font-size: 1.05rem;
+  }
+  .bh-plate__arch {
+    min-height: 15rem;
+    max-width: 12rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .bh-plate__arch img {
+    max-height: 17rem;
+  }
+  .bh-qmark--open {
+    position: relative;
+    display: block;
+    top: auto;
+    inset-inline-start: auto;
+    width: 3.25rem;
+    margin-bottom: 0.5rem;
+  }
+  .bh-contents__name {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .bh-brand-name {
+    font-size: clamp(0.95rem, 4.3vw, 1.15rem);
+    white-space: nowrap;
+  }
+  .bh-header .bh-menu-btn {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

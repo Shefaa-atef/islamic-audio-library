@@ -6,6 +6,7 @@ import {
   BookOpen,
   Headphones,
   Menu,
+  Search,
   Sparkles,
   X,
 } from "lucide-react";
@@ -71,9 +72,11 @@ interface NavbarProps {
   siteName: string;
   /** "botanical" is the homepage stationery look; other pages keep the default. */
   variant?: "default" | "botanical";
+  /** When given, a search button sits beside the notifications bell. */
+  onSearchClick?: () => void;
 }
 
-export function Navbar({ siteName, variant = "default" }: NavbarProps) {
+export function Navbar({ siteName, variant = "default", onSearchClick }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [betaBannerVisible, setBetaBannerVisible] = useState(true);
   const bot = variant === "botanical";
@@ -144,13 +147,36 @@ export function Navbar({ siteName, variant = "default" }: NavbarProps) {
             </Link>
           ))}
 
-          <div className="mr-1.5">
+          <div className="mr-1.5 flex items-center gap-2">
+            {onSearchClick && (
+              <button
+                type="button"
+                onClick={onSearchClick}
+                className={k.menuBtn}
+                aria-label="البحث في المكتبة"
+                title="البحث في المكتبة"
+                data-search-trigger=""
+              >
+                <Search className="w-[18px] h-[18px]" />
+              </button>
+            )}
             <NotificationBell tone={bot ? "botanical" : "default"} />
           </div>
         </nav>
 
         {/* Mobile menu button + Notifications Bell */}
         <div className="flex md:hidden items-center gap-2">
+          {onSearchClick && (
+            <button
+              type="button"
+              onClick={onSearchClick}
+              className={k.menuBtn}
+              aria-label="البحث في المكتبة"
+              data-search-trigger=""
+            >
+              <Search className="w-5 h-5" />
+            </button>
+          )}
           <NotificationBell tone={bot ? "botanical" : "default"} />
           <button
             type="button"
