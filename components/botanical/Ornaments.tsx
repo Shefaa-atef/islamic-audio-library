@@ -63,35 +63,6 @@ function notched(x0: number, y0: number, x1: number, y1: number, r: number) {
   ].join(" ");
 }
 
-/**
- * Fine quotation marks: hairline guillemets whose arms end in small curls,
- * like a copperplate flourish. "open" draws « (start of an Arabic quotation),
- * "close" draws ».
- */
-export function QuoteMark({ kind, className }: { kind: "open" | "close"; className?: string }) {
-  const arm = (dx: number) => (
-    <g key={dx} transform={`translate(${dx} 0)`}>
-      <path d="M 3 24 C 9 19, 15 13, 21 8 C 24 5.5, 27 6.5, 26.5 9.5 C 26 12, 23 12.5, 22 10.5" />
-      <path d="M 3 24 C 9 29, 15 35, 21 40 C 24 42.5, 27 41.5, 26.5 38.5 C 26 36, 23 35.5, 22 37.5" />
-      <circle cx="3" cy="24" r="1.4" className="bh-qmark__dot" />
-    </g>
-  );
-  return (
-    <svg
-      viewBox="0 0 48 48"
-      className={className}
-      aria-hidden="true"
-      focusable="false"
-      style={kind === "close" ? { transform: "scaleX(-1)" } : undefined}
-    >
-      <g className="bh-qmark__line">
-        {arm(0)}
-        {arm(15)}
-      </g>
-    </svg>
-  );
-}
-
 export interface JourneySegment {
   id: string;
   title: string;

@@ -396,33 +396,24 @@
   color: var(--text-secondary);
 }
 
-/* ---------- quote marks: fine hairline guillemets with curled tips ---------- */
+/* ---------- quote marks: large classic quotation marks, as in a pull quote ---------- */
 
 .bh-qmark {
   position: absolute;
-  width: clamp(2.5rem, 4vw, 3.25rem);
-  height: auto;
-  overflow: visible;
+  font-family: "Amiri", "Markazi Text", Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(5.5rem, 9vw, 8rem);
+  line-height: 1;
+  color: var(--accent-wash);
   pointer-events: none;
-}
-.bh-qmark__line path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.55;
-}
-.bh-qmark__dot {
-  fill: var(--accent);
-  opacity: 0.55;
+  user-select: none;
 }
 .bh-qmark--open {
-  top: 0.35rem;
-  inset-inline-start: clamp(-4.5rem, -5vw, -3.25rem);
+  top: -0.2em;
+  inset-inline-start: -0.7em;
 }
 .bh-qmark--close {
-  bottom: 0.6rem;
+  bottom: -0.35em;
   inset-inline-end: 0;
 }
 
@@ -515,8 +506,11 @@
     display: block;
     top: auto;
     inset-inline-start: auto;
-    width: 2.5rem;
-    margin-bottom: 0.35rem;
+    height: 0.55em;
+    font-size: 5rem;
+  }
+  .bh-qmark--close {
+    font-size: 5rem;
   }
   .bh-contents__name {
     font-size: 1.3rem;

@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Play, Search, X } from 
 import type { DatabasePayload, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { BotanicalLessonRow } from "./botanical/BotanicalLessonRow";
-import { Cartouche, QuoteMark, SeriesJourney } from "./botanical/Ornaments";
+import { Cartouche, SeriesJourney } from "./botanical/Ornaments";
 import { arabicMatchesFields } from "@/lib/arabic";
 import {
   getDescendantSeriesIds,
@@ -400,8 +400,12 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
           />
           <div className="bh-wrap">
             <figure className="bh-words__body" style={{ margin: 0 }}>
-              <QuoteMark kind="open" className="bh-qmark bh-qmark--open" />
-              <QuoteMark kind="close" className="bh-qmark bh-qmark--close" />
+              <span className="bh-qmark bh-qmark--open" aria-hidden="true">
+                &ldquo;
+              </span>
+              <span className="bh-qmark bh-qmark--close" aria-hidden="true">
+                &rdquo;
+              </span>
               <blockquote>
                 <p className="bh-words__text">
                   ما طابت الحياةُ إلا بالعيش <em>في رحابِ القرآن</em>، ولا استقامت الخطى إلا بالسعي لأجلِه في
