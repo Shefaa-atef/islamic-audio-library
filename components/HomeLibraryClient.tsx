@@ -6,8 +6,7 @@ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Play, Search, X } from 
 import type { DatabasePayload, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { BotanicalLessonRow } from "./botanical/BotanicalLessonRow";
-import { CartoucheFrame, Khatam, QuoteMark } from "./botanical/Khatam";
-import { SeriesProgressOrb } from "./SeriesProgressOrb";
+import { Cartouche, ProgressVine, QuoteMark } from "./botanical/Ornaments";
 import { arabicMatchesFields } from "@/lib/arabic";
 import {
   getDescendantSeriesIds,
@@ -20,15 +19,9 @@ import { handleSmartNavScroll } from "./Navbar";
 const ar = (n: number) => n.toLocaleString("ar-EG");
 const lessonsWord = (n: number) => (n === 1 ? "درس" : n === 2 ? "درسان" : n <= 10 ? "دروس" : "درساً");
 
-/* Engraved vignettes for the series plates, alternated by position. */
-const VIGNETTES = [
-  { src: "/images/botanical/tulip-engraving.jpg", w: 348, h: 1100 },
-  { src: "/images/botanical/carnation-engraving.jpg", w: 665, h: 1100 },
-];
-
 /*
  * Artwork (all public domain / CC0, see public/images/botanical/CREDITS.md):
- *  - Irises, tulip and carnation are lifted from uncoloured plates of Basilius
+ *  - Irises and the two crocuses are lifted from uncoloured plates of Basilius
  *    Besler, Hortus Eystettensis (1640 ed., Biodiversity Heritage Library).
  *  - The wild rose is Pierre-Joseph Redouté, Les Roses, Rosa villosa (Cleveland Museum of Art, CC0).
  */
@@ -233,19 +226,15 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
         {/* ================================================================= */}
         {/* The library in two figures, set in cartouche frames               */}
         {/* ================================================================= */}
-        <section className="bh-figures" aria-label="محتوى المكتبة">
-          <div className="bh-figure bh-figure--sage">
-            <CartoucheFrame className="bh-figure__frame" />
-            <Khatam className="bh-figure__seal" />
+        <section className="bh-figures bh-wrap" aria-label="محتوى المكتبة">
+          <Cartouche className="bh-figure">
             <span className="bh-figure__num">{ar(data.series.length)}</span>
             <span className="bh-figure__label">سلسلة وسورة</span>
-          </div>
-          <div className="bh-figure bh-figure--rose">
-            <CartoucheFrame className="bh-figure__frame" />
-            <Khatam className="bh-figure__seal" />
+          </Cartouche>
+          <Cartouche className="bh-figure">
             <span className="bh-figure__num">{ar(data.lessons.length)}</span>
             <span className="bh-figure__label">درساً ومحاضرة</span>
-          </div>
+          </Cartouche>
         </section>
 
         {filtering && (
@@ -268,102 +257,104 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
         <section id="series" className="bh-plates-band" aria-labelledby="bh-series-h">
           <div className="bh-wrap">
             <header className="bh-bandhead">
-              <h2 id="bh-series-h" className="bh-bandhead__title">
-                السلاسل العلمية والمنهجية
-              </h2>
-              <p className="bh-bandhead__sub">شروحات مرتبة ومترابطة للاستماع والمتابعة المنهجية</p>
+              <img
+                className="bh-bandhead__flower"
+                src="/images/botanical/crocus-violet.jpg"
+                width={560}
+                height={967}
+                alt=""
+                loading="lazy"
+              />
+              <div className="bh-bandhead__text">
+                <h2 id="bh-series-h" className="bh-bandhead__title">
+                  السلاسل العلمية والمنهجية
+                </h2>
+                <p className="bh-bandhead__sub">شروحات مرتبة ومترابطة للاستماع والمتابعة المنهجية</p>
+              </div>
+              <img
+                className="bh-bandhead__flower"
+                src="/images/botanical/crocus-white.jpg"
+                width={560}
+                height={878}
+                alt=""
+                loading="lazy"
+              />
             </header>
 
             {filteredSeries.length === 0 ? (
               <div className="bh-empty">لا توجد سلاسل تطابق بحثك. جرّب اسم سورة أو كلمة أقصر.</div>
             ) : (
               <div className="bh-plates">
-                {filteredSeries.map((series, i) => {
+                {filteredSeries.map((series) => {
                   const recStats = getRecursiveSeriesStats(data.series, data.lessons, series.id);
                   const directChildren = getDirectChildSeries(data.series, series.id);
                   const isNestedMatch = Boolean(series.parentId && seriesMap.has(series.parentId));
                   const completed = getCompletedForSeries(series.id);
-                  const contents = directChildren.slice(0, isFeaturedView ? 8 : 6);
-                  const art = VIGNETTES[i % VIGNETTES.length];
+                  const contents = directChildren.slice(0, isFeaturedView ? 9 : 6);
 
                   return (
                     <article key={series.id} className="bh-plate">
-                      <Khatam className="bh-plate__seal" />
-
-                      <div className="bh-plate__arch" aria-hidden="true">
-                        <img src={art.src} width={art.w} height={art.h} alt="" loading="lazy" />
+                      <div className="bh-plate__head">
+                        <div className="bh-plate__intro">
+                          <div className="bh-plate__meta">
+                            <span>{series.category}</span>
+                            <span className={series.status === "completed" ? "bh-plate__done" : "bh-plate__ongoing"}>
+                              {series.status === "completed" ? "سلسلة مكتملة" : "سلسلة مستمرة"}
+                            </span>
+                          </div>
+                          {isNestedMatch && (
+                            <div className="bh-plate__path">{getSeriesPathLabel(data.series, series.parentId ?? null)}</div>
+                          )}
+                          <h3 className="bh-plate__title">
+                            <Link href={`/series/${series.id}`}>{series.title}</Link>
+                          </h3>
+                          <p className="bh-plate__desc">
+                            {series.description || "سلسلة علمية منهجية للأستاذة فاطمة حجازي."}
+                          </p>
+                        </div>
+                        <Link href={`/series/${series.id}`} className="bh-btn bh-btn--primary bh-plate__cta">
+                          <span>
+                            {directChildren.length > 0
+                              ? `استعراض السلسلة كاملة (${ar(directChildren.length)})`
+                              : "فتح السلسلة"}
+                          </span>
+                        </Link>
                       </div>
 
-                      <div className="bh-plate__body">
-                        <div className="bh-plate__meta">
-                          <span>{series.category}</span>
-                          <span className={series.status === "completed" ? "bh-plate__done" : "bh-plate__ongoing"}>
-                            {series.status === "completed" ? "سلسلة مكتملة" : "سلسلة مستمرة"}
-                          </span>
-                        </div>
-                        {isNestedMatch && (
-                          <div className="bh-plate__path">{getSeriesPathLabel(data.series, series.parentId ?? null)}</div>
-                        )}
-                        <h3 className="bh-plate__title">
-                          <Link href={`/series/${series.id}`}>{series.title}</Link>
-                        </h3>
-                        <p className="bh-plate__desc">
-                          {series.description || "سلسلة علمية منهجية للأستاذة فاطمة حجازي."}
-                        </p>
-
-                        {contents.length > 0 && (
-                          <div className="bh-contents">
-                            <div className="bh-contents__title">من فهرس السلسلة</div>
-                            <ul className="bh-contents__list">
-                              {contents.map((child) => {
-                                const st = getRecursiveSeriesStats(data.series, data.lessons, child.id);
-                                const done = getCompletedForSeries(child.id);
-                                return (
-                                  <li key={child.id}>
-                                    <Link href={`/series/${child.id}`} className="bh-contents__row">
-                                      <span className="bh-contents__name">{child.title}</span>
-                                      <span className="bh-contents__dots" aria-hidden="true" />
-                                      <span className="bh-contents__count">
-                                        {ar(st.totalLessonsCount)} {lessonsWord(st.totalLessonsCount)}
-                                        {done > 0 && <em> · أتممت {ar(done)}</em>}
-                                      </span>
-                                    </Link>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                            {directChildren.length > contents.length && (
-                              <div className="bh-contents__more">
-                                و{ar(directChildren.length - contents.length)} أخرى في الفهرس الكامل
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        <div className="bh-plate__foot">
-                          {recStats.totalLessonsCount > 0 && (
-                            <div className="bh-plate__progress">
-                              <SeriesProgressOrb
-                                completedCount={completed}
-                                totalCount={recStats.totalLessonsCount}
-                                variant="compact"
-                                tone="botanical"
-                              />
-                              <span>
-                                أتممت <strong>{ar(completed)}</strong> من {ar(recStats.totalLessonsCount)}{" "}
-                                {lessonsWord(recStats.totalLessonsCount)}
-                              </span>
+                      {contents.length > 0 && (
+                        <div className="bh-contents">
+                          <div className="bh-contents__title">من فهرس السلسلة</div>
+                          <ul className="bh-contents__list">
+                            {contents.map((child) => {
+                              const st = getRecursiveSeriesStats(data.series, data.lessons, child.id);
+                              const childDone = getCompletedForSeries(child.id);
+                              return (
+                                <li key={child.id}>
+                                  <Link href={`/series/${child.id}`} className="bh-contents__row">
+                                    <span className="bh-contents__name">{child.title}</span>
+                                    <span className="bh-contents__dots" aria-hidden="true" />
+                                    <span className="bh-contents__count">
+                                      {ar(st.totalLessonsCount)} {lessonsWord(st.totalLessonsCount)}
+                                      {childDone > 0 && <em> · أتممت {ar(childDone)}</em>}
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                          {directChildren.length > contents.length && (
+                            <div className="bh-contents__more">
+                              و{ar(directChildren.length - contents.length)} أخرى في الفهرس الكامل للسلسلة
                             </div>
                           )}
-                          <Link href={`/series/${series.id}`} className="bh-btn bh-btn--primary">
-                            <span>
-                              {directChildren.length > 0
-                                ? `استعراض السلسلة كاملة (${ar(directChildren.length)})`
-                                : "فتح السلسلة"}
-                            </span>
-                          </Link>
                         </div>
-                      </div>
+                      )}
+
+                      {recStats.totalLessonsCount > 0 && (
+                        <div className="bh-plate__progress">
+                          <ProgressVine completed={completed} total={recStats.totalLessonsCount} />
+                        </div>
+                      )}
                     </article>
                   );
                 })}

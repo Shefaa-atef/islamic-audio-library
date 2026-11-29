@@ -1,76 +1,59 @@
 /* ==========================================================================
-   Botanical homepage, part 2: figures, series plates, quote marks, search panel.
-   Loaded after botanical-home.css; same `bh-` scope and tokens.
+   Botanical homepage, part 2: figures, series plates, progress vine,
+   quote marks, search panel. Loaded after botanical-home.css; same `bh-`
+   scope and tokens.
    ========================================================================== */
 
-/* ---------- the library in two figures, set in cartouche frames ---------- */
+/* ---------- the library in two figures, in ink-ruled cartouches ---------- */
 
 .bh-figures {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(1.25rem, 4vw, 2.75rem);
-  padding-block: clamp(2.75rem, 6vw, 4.25rem) clamp(2.25rem, 5vw, 3.5rem);
-  padding-inline: var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-block: clamp(2.75rem, 6vw, 4rem) clamp(2.5rem, 5vw, 3.5rem);
 }
 .bh-figure {
-  position: relative;
-  width: clamp(13.5rem, 24vw, 17rem);
-  aspect-ratio: 240 / 150;
+  min-height: clamp(7rem, 11vw, 8.5rem);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem 1.1rem;
+  padding: 1rem 1.75rem;
+  flex-wrap: wrap;
   text-align: center;
-  color: var(--text-ink);
 }
-.bh-figure__frame {
+.bh-cart__svg {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  pointer-events: none;
   overflow: visible;
 }
-.bh-cart__fill {
-  fill: var(--bg-paper);
+.bh-cart__outer {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1;
 }
-.bh-figure--sage .bh-cart__fill {
-  fill: #e6ebdd;
-}
-.bh-figure--rose {
-  color: var(--accent);
-}
-.bh-figure--rose .bh-cart__fill {
-  fill: #f4e3e1;
-}
-.bh-figure__seal {
-  position: absolute;
-  top: -0.85rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1.7rem;
-  height: 1.7rem;
-  padding: 2px;
-  border-radius: 999px;
-  background: var(--bg-paper);
+.bh-cart__inner {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1;
 }
 .bh-figure__num {
   position: relative;
   font-family: var(--font-text);
   font-weight: 700;
-  font-size: clamp(2.75rem, 4.5vw, 3.5rem);
+  font-size: clamp(2.75rem, 5vw, 4rem);
   line-height: 1;
-  color: currentColor;
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
 .bh-figure__label {
   position: relative;
-  margin-top: 0.3rem;
   font-family: var(--font-text);
-  font-weight: 600;
-  font-size: 1.25rem;
+  font-weight: 500;
+  font-size: clamp(1.3rem, 2.2vw, 1.6rem);
   line-height: 1.3;
-  color: var(--text-secondary);
+  color: var(--text-ink);
 }
 
 .bh-filter-note {
@@ -90,7 +73,7 @@
   color: var(--accent);
 }
 
-/* ---------- series: herbarium plates on a blush ground, edge to edge ---------- */
+/* ---------- series: plates on a blush ground, edge to edge ---------- */
 
 .bh-plates-band {
   --blush: #f1e1de;
@@ -99,7 +82,7 @@
   background-image: url("/images/botanical/cotton-grain.webp");
   background-size: 512px 512px;
   border-block: 1px solid var(--accent);
-  padding-block: clamp(3.75rem, 8vw, 6.5rem);
+  padding-block: clamp(3rem, 7vw, 5.5rem) clamp(3.75rem, 8vw, 6.5rem);
   scroll-margin-top: 9rem;
 }
 .bh-plates-band::before,
@@ -116,15 +99,32 @@
 .bh-plates-band::after {
   bottom: 6px;
 }
+
+/* heading flanked by two whole crocus plants (Besler, 1640) */
 .bh-bandhead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(0.75rem, 3vw, 2.5rem);
+  margin-bottom: clamp(2rem, 4.5vw, 3rem);
+}
+.bh-bandhead__text {
   text-align: center;
-  margin-bottom: clamp(2.25rem, 5vw, 3.5rem);
+  padding-bottom: 0.75rem;
+}
+.bh-bandhead__flower {
+  display: block;
+  width: auto;
+  height: clamp(9rem, 16vw, 13.5rem);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
 }
 .bh-bandhead__title {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.75rem, 6vw, 4.75rem);
+  font-size: clamp(2.5rem, 6vw, 4.75rem);
   line-height: 1.35;
   color: var(--accent);
   text-wrap: balance;
@@ -132,19 +132,17 @@
 .bh-bandhead__sub {
   margin: 0.25rem 0 0;
   font-family: var(--font-text);
-  font-size: clamp(1.25rem, 2vw, 1.45rem);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
 .bh-plates {
   display: grid;
-  gap: clamp(2rem, 4vw, 3rem);
+  gap: clamp(1.75rem, 4vw, 2.75rem);
 }
 .bh-plate {
   position: relative;
-  display: grid;
-  gap: clamp(1.5rem, 3.5vw, 3.25rem);
   padding: clamp(1.75rem, 3.5vw, 3rem);
   background-color: var(--bg-paper);
   background-image: url("/images/botanical/cotton-grain.webp");
@@ -159,52 +157,16 @@
   border: 1px solid var(--accent-wash);
   pointer-events: none;
 }
-@media (min-width: 52rem) {
-  .bh-plate {
-    grid-template-columns: clamp(12rem, 20vw, 16rem) minmax(0, 1fr);
-  }
-}
-.bh-plate__seal {
-  position: absolute;
-  top: -0.9rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 1.8rem;
-  height: 1.8rem;
-  padding: 3px;
-  border-radius: 999px;
-  color: var(--accent);
-  background: var(--blush);
-}
-
-/* the vignette sits in a round-headed arch, like a garden window */
-.bh-plate__arch {
-  position: relative;
+.bh-plate__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  justify-content: center;
-  min-height: 19rem;
-  padding: 2.25rem 1rem 0;
-  overflow: hidden;
-  border-radius: 999px 999px 3px 3px;
-  background: #e6ebdd;
-  border: 1px solid var(--rule-strong);
-  box-shadow: inset 0 0 0 5px #e6ebdd, inset 0 0 0 6px var(--rule);
+  justify-content: space-between;
+  gap: 1.25rem 2.5rem;
 }
-.bh-plate__arch img {
-  display: block;
-  width: auto;
-  height: 100%;
-  max-height: 23rem;
-  max-width: 100%;
-  object-fit: contain;
-  mix-blend-mode: multiply;
-}
-
-.bh-plate__body {
-  display: flex;
-  flex-direction: column;
+.bh-plate__intro {
   min-width: 0;
+  flex: 1 1 26rem;
 }
 .bh-plate__meta {
   display: flex;
@@ -234,7 +196,7 @@
   color: var(--text-secondary);
 }
 .bh-plate__title {
-  margin: 0.35rem 0 0;
+  margin: 0.25rem 0 0;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: clamp(2.75rem, 5vw, 4rem);
@@ -249,18 +211,21 @@
   color: var(--accent);
 }
 .bh-plate__desc {
-  margin: 0.25rem 0 0;
-  max-width: 52ch;
+  margin: 0.15rem 0 0;
+  max-width: 60ch;
   font-family: var(--font-text);
   font-size: clamp(1.25rem, 1.8vw, 1.4rem);
   line-height: 1.6;
   color: var(--text-secondary);
   text-wrap: pretty;
 }
+.bh-plate__cta {
+  flex: none;
+}
 
 /* a printed table of contents with dotted leaders */
 .bh-contents {
-  margin-top: 1.75rem;
+  margin-top: clamp(1.5rem, 3vw, 2rem);
 }
 .bh-contents__title {
   display: flex;
@@ -283,9 +248,14 @@
   display: grid;
   column-gap: 2.75rem;
 }
-@media (min-width: 48rem) {
+@media (min-width: 44rem) {
   .bh-contents__list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 68rem) {
+  .bh-contents__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 .bh-contents__row {
@@ -338,56 +308,111 @@
   color: var(--text-secondary);
 }
 
-.bh-plate__foot {
-  margin-top: 1.75rem;
-  padding-top: 1.5rem;
+/* ---------- progress as a growing vine ---------- */
+
+.bh-plate__progress {
+  margin-top: clamp(1.5rem, 3vw, 2rem);
+  padding-top: 1.25rem;
   border-top: 1px solid var(--rule);
+}
+.bh-vine__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bh-vine__svg--narrow {
+  display: none;
+}
+.bh-vine__stem {
+  fill: none;
+  stroke: var(--text-ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.bh-vine__leaf path:first-child {
+  fill: transparent;
+  stroke: var(--sage-400, #b4bea6);
+  stroke-width: 1.1;
+  transition: fill 400ms var(--ease-out), stroke 400ms var(--ease-out);
+}
+.bh-vine__rib {
+  fill: none;
+  stroke: var(--sage-400, #b4bea6);
+  stroke-width: 0.8;
+}
+.bh-vine__leaf.is-on path:first-child {
+  fill: #a7b89a;
+  stroke: var(--text-ink);
+}
+.bh-vine__leaf.is-on .bh-vine__rib {
+  stroke: var(--text-ink);
+}
+.bh-vine__rose circle {
+  fill: var(--bg-paper);
+  stroke: var(--accent-wash);
+  stroke-width: 1.1;
+}
+.bh-vine__rose .bh-vine__heart {
+  fill: var(--bg-paper);
+  stroke: var(--accent-wash);
+}
+.bh-vine__rose.is-on circle {
+  fill: var(--accent-wash);
+  stroke: var(--accent);
+}
+.bh-vine__rose.is-on .bh-vine__heart {
+  fill: #d8b25a;
+  stroke: #a0732a;
+}
+.bh-vine__caption {
+  margin-top: 0.35rem;
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 1rem 1.5rem;
+  gap: 0.25rem 1.5rem;
 }
-.bh-plate__progress {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.9375rem;
+.bh-vine__count {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--text-primary);
+}
+.bh-vine__note {
+  font-family: var(--font-text);
+  font-size: 1.2rem;
   color: var(--text-secondary);
 }
-.bh-plate__progress strong {
-  color: var(--text-primary);
-  font-weight: 700;
-}
 
-/* ---------- quote marks: leaves arranged as guillemets ---------- */
+/* ---------- quote marks: fine hairline guillemets with curled tips ---------- */
 
 .bh-qmark {
   position: absolute;
-  width: clamp(4.25rem, 7.5vw, 6.5rem);
+  width: clamp(2.5rem, 4vw, 3.25rem);
   height: auto;
+  overflow: visible;
   pointer-events: none;
 }
-.bh-qmark__leaf {
-  fill: var(--accent-wash);
-}
-.bh-qmark__rib {
+.bh-qmark__line path {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.4;
+  stroke-width: 1.1;
   stroke-linecap: round;
-  opacity: 0.8;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+.bh-qmark__dot {
+  fill: var(--accent);
+  opacity: 0.55;
 }
 .bh-qmark--open {
-  top: -1rem;
-  inset-inline-start: clamp(-8rem, -8.5vw, -5rem);
+  top: 0.35rem;
+  inset-inline-start: clamp(-4.5rem, -5vw, -3.25rem);
 }
 .bh-qmark--close {
-  bottom: 0.25rem;
+  bottom: 0.6rem;
   inset-inline-end: 0;
-}
-.bh-words__text {
-  font-size: clamp(1.6rem, 3vw, 2.3rem);
 }
 
 /* ---------- search panel (opened from the header) ---------- */
@@ -448,41 +473,47 @@
 
 @media (max-width: 40rem) {
   .bh-figures {
-    gap: 1.25rem 0.75rem;
+    gap: 0.75rem;
   }
   .bh-figure {
-    width: calc(50% - 0.5rem);
-    max-width: 11rem;
+    flex-direction: column;
+    padding: 1rem 0.75rem;
   }
   .bh-figure__num {
-    font-size: 2.3rem;
+    font-size: 2.5rem;
   }
   .bh-figure__label {
-    font-size: 1.05rem;
+    font-size: 1.15rem;
   }
-  .bh-plate__arch {
-    min-height: 15rem;
-    max-width: 12rem;
+  .bh-bandhead {
+    gap: 0.25rem;
+  }
+  .bh-bandhead__flower {
+    height: 6.5rem;
+  }
+  .bh-bandhead__text {
+    padding-bottom: 0;
+  }
+  .bh-plate__cta {
     width: 100%;
-    margin-inline: auto;
   }
-  .bh-plate__arch img {
-    max-height: 17rem;
+  .bh-vine__svg--wide {
+    display: none;
+  }
+  .bh-vine__svg--narrow {
+    display: block;
   }
   .bh-qmark--open {
     position: relative;
     display: block;
     top: auto;
     inset-inline-start: auto;
-    width: 3.25rem;
-    margin-bottom: 0.5rem;
+    width: 2.5rem;
+    margin-bottom: 0.35rem;
   }
   .bh-contents__name {
     font-size: 1.3rem;
   }
-}
-
-@media (max-width: 40rem) {
   .bh-brand-name {
     font-size: clamp(0.95rem, 4.3vw, 1.15rem);
     white-space: nowrap;
