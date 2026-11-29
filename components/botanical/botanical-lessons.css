@@ -1,0 +1,295 @@
+/* ==========================================================================
+   Botanical homepage, part 3: the lesson register and the footer.
+   Loaded after botanical-sections.css; same `bh-` scope and tokens.
+   ========================================================================== */
+
+/* ---------- heading ---------- */
+
+.bh-lessons-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+.bh-lessons-head .bh-bandhead {
+  margin-bottom: 0;
+}
+.bh-bandhead--ink .bh-bandhead__title {
+  color: var(--text-ink);
+}
+
+/* ---------- one entry: play · title, where it belongs, details · the date ---------- */
+
+.bh-register {
+  background-image: linear-gradient(var(--rule), var(--rule));
+  background-size: 100% 1px;
+  background-position: 0 5px;
+  background-repeat: no-repeat;
+}
+.bh-entry-l {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 clamp(1rem, 2.5vw, 1.75rem);
+  padding: clamp(1.25rem, 2.5vw, 1.6rem) clamp(0.25rem, 1.5vw, 0.75rem);
+  border-bottom: 1px solid var(--rule);
+  transition: background-color 180ms var(--ease-out);
+}
+.bh-entry-l[data-current="true"] {
+  background: #f8efec;
+}
+.bh-entry-l .bh-play {
+  margin-top: 0.15rem;
+}
+.bh-entry-l__main {
+  min-width: 0;
+}
+.bh-entry-l__title {
+  display: block;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: clamp(1.45rem, 2.4vw, 1.7rem);
+  line-height: 1.3;
+  color: var(--text-primary);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  transition: color 160ms var(--ease-out);
+}
+.bh-entry-l__title:hover {
+  color: var(--accent);
+}
+.bh-entry-l__where {
+  margin-top: 0.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.bh-entry-l__where a {
+  padding-block: 0.15rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 160ms var(--ease-out);
+}
+.bh-entry-l__where a:hover {
+  text-decoration-color: currentColor;
+}
+.bh-entry-l__cat {
+  color: var(--text-secondary);
+}
+.bh-entry-l__where > * + .bh-entry-l__cat::before {
+  content: "·";
+  margin-inline-end: 0.6rem;
+  color: var(--rule-strong);
+}
+.bh-entry-l__desc {
+  margin: 0.4rem 0 0;
+  max-width: 68ch;
+  font-family: var(--font-text);
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.bh-entry-l__progress {
+  margin-top: 0.6rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.bh-entry-l__track {
+  width: min(12rem, 40%);
+  height: 4px;
+  border-radius: 999px;
+  background: #ecdcd9;
+  overflow: hidden;
+}
+.bh-entry-l__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.bh-entry-l__foot {
+  margin-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+.bh-entry-l__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 1.1rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+.bh-entry-l__facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.bh-entry-l__facts svg {
+  width: 1rem;
+  height: 1rem;
+  color: #6f8468;
+}
+.bh-entry-l__facts .bh-entry-l__date-inline {
+  display: none;
+}
+.bh-entry-l__tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.bh-entry-l__tools .bh-tool svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* the date, set apart like an entry in a diary */
+.bh-diary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 6.75rem;
+  padding: 0.55rem 0.25rem 0.6rem;
+  border-block: 1px solid var(--accent-wash);
+  box-shadow: inset 0 3px 0 -2px var(--accent-wash), inset 0 -3px 0 -2px var(--accent-wash);
+  text-align: center;
+}
+.bh-diary__day {
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.bh-diary__month {
+  margin-top: 0.2rem;
+  font-family: var(--font-text);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.bh-diary__year {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+/* ---------- footer: one soft, centred column ---------- */
+
+.bh-footer {
+  background-color: #f6eeea;
+  background-image: url("/images/botanical/cotton-grain.webp");
+  background-size: 512px 512px;
+  border-top: 1px solid var(--accent-wash);
+  box-shadow: inset 0 6px 0 -5px var(--accent-wash);
+  padding-top: clamp(3rem, 7vw, 4.5rem);
+}
+.bh-footer__inner {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.bh-footer__logo {
+  width: 4rem;
+  height: 4rem;
+  object-fit: contain;
+}
+.bh-footer__name {
+  margin-top: 0.6rem;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+.bh-footer__motto {
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+}
+.bh-footer__about {
+  margin: 1.1rem 0 0;
+  max-width: 48ch;
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  line-height: 1.65;
+  color: var(--text-secondary);
+  text-wrap: balance;
+}
+.bh-footer__contact {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.bh-footer__waqf {
+  position: relative;
+  margin: 2.25rem 0 0;
+  padding-top: 1.75rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  line-height: 1.5;
+  color: var(--accent);
+  text-wrap: balance;
+}
+.bh-footer__waqf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 7rem;
+  height: 4px;
+  border-block: 1px solid var(--accent-wash);
+}
+.bh-footer__copy {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 40rem) {
+  .bh-entry-l {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .bh-diary {
+    display: none;
+  }
+  .bh-entry-l__facts .bh-entry-l__date-inline {
+    display: inline-flex;
+  }
+  .bh-entry-l__cat {
+    display: none;
+  }
+  .bh-entry-l__tools {
+    width: 100%;
+    margin-inline-start: -0.6rem;
+  }
+}

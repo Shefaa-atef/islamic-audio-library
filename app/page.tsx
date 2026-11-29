@@ -8,6 +8,7 @@ import { HomeLibraryClient } from "@/components/HomeLibraryClient";
 import fallbackData from "@/data/db.json";
 import "@/components/botanical/botanical-home.css";
 import "@/components/botanical/botanical-sections.css";
+import "@/components/botanical/botanical-lessons.css";
 
 export default function HomePage() {
   const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);

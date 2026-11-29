@@ -6,7 +6,7 @@ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Play, Search, X } from 
 import type { DatabasePayload, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { BotanicalLessonRow } from "./botanical/BotanicalLessonRow";
-import { Cartouche, ProgressVine, QuoteMark } from "./botanical/Ornaments";
+import { Cartouche, QuoteMark, SeriesJourney } from "./botanical/Ornaments";
 import { arabicMatchesFields } from "@/lib/arabic";
 import {
   getDescendantSeriesIds,
@@ -21,7 +21,7 @@ const lessonsWord = (n: number) => (n === 1 ? "درس" : n === 2 ? "درسان" 
 
 /*
  * Artwork (all public domain / CC0, see public/images/botanical/CREDITS.md):
- *  - Irises and the two crocuses are lifted from uncoloured plates of Basilius
+ *  - The irises are lifted from an uncoloured plate of Basilius
  *    Besler, Hortus Eystettensis (1640 ed., Biodiversity Heritage Library).
  *  - The wild rose is Pierre-Joseph Redouté, Les Roses, Rosa villosa (Cleveland Museum of Art, CC0).
  */
@@ -41,6 +41,40 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
       (l) => l.seriesId && ids.has(l.seriesId) && progressMap[l.id]?.completed
     ).length;
   };
+  /* One segment per part of the series (its surahs); a series without parts
+     is mapped lesson by lesson, capped so the map stays legible. */
+  const journeySegments = (seriesId: string) => {
+    const kids = getDirectChildSeries(data.series, seriesId);
+    if (kids.length > 0) {
+      return kids.map((k) => ({
+        id: k.id,
+        title: k.title,
+        done: getCompletedForSeries(k.id),
+        total: getRecursiveSeriesStats(data.series, data.lessons, k.id).totalLessonsCount,
+      }));
+    }
+    return data.lessons
+      .filter((l) => l.seriesId === seriesId)
+      .slice(0, 60)
+      .map((l) => ({ id: l.id, title: l.title, done: progressMap[l.id]?.completed ? 1 : 0, total: 1 }));
+  };
+
+  /* The lesson in this series that was left halfway, furthest along first. */
+  const resumeFor = (seriesId: string) => {
+    const ids = getDescendantSeriesIds(data.series, seriesId);
+    let best: { lesson: (typeof data.lessons)[number]; pct: number } | null = null;
+    for (const l of data.lessons) {
+      if (!l.seriesId || !ids.has(l.seriesId)) continue;
+      const pr = progressMap[l.id];
+      if (!pr || pr.completed || !(pr.time > 0) || !(pr.duration > 0)) continue;
+      const pct = Math.min(99, Math.round((pr.time / pr.duration) * 100));
+      if (!best || pct > best.pct) best = { lesson: l, pct };
+    }
+    if (!best) return null;
+    const pick = best;
+    return { title: pick.lesson.title, pct: pick.pct, onPlay: () => playLesson(pick.lesson, data.lessons) };
+  };
+
   const [searchQuery, setSearchQuery] = useState("");
   const [lessonTab, setLessonTab] = useState<"all" | "single">("all");
   const [lessonsPage, setLessonsPage] = useState(1);
@@ -257,28 +291,10 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
         <section id="series" className="bh-plates-band" aria-labelledby="bh-series-h">
           <div className="bh-wrap">
             <header className="bh-bandhead">
-              <img
-                className="bh-bandhead__flower"
-                src="/images/botanical/crocus-violet.jpg"
-                width={560}
-                height={967}
-                alt=""
-                loading="lazy"
-              />
-              <div className="bh-bandhead__text">
-                <h2 id="bh-series-h" className="bh-bandhead__title">
-                  السلاسل العلمية والمنهجية
-                </h2>
-                <p className="bh-bandhead__sub">شروحات مرتبة ومترابطة للاستماع والمتابعة المنهجية</p>
-              </div>
-              <img
-                className="bh-bandhead__flower"
-                src="/images/botanical/crocus-white.jpg"
-                width={560}
-                height={878}
-                alt=""
-                loading="lazy"
-              />
+              <h2 id="bh-series-h" className="bh-bandhead__title">
+                السلاسل العلمية والمنهجية
+              </h2>
+              <p className="bh-bandhead__sub">شروحات مرتبة ومترابطة للاستماع والمتابعة المنهجية</p>
             </header>
 
             {filteredSeries.length === 0 ? (
@@ -352,7 +368,12 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
 
                       {recStats.totalLessonsCount > 0 && (
                         <div className="bh-plate__progress">
-                          <ProgressVine completed={completed} total={recStats.totalLessonsCount} />
+                          <SeriesJourney
+                            segments={journeySegments(series.id)}
+                            completed={completed}
+                            total={recStats.totalLessonsCount}
+                            resume={resumeFor(series.id)}
+                          />
                         </div>
                       )}
                     </article>
@@ -397,13 +418,13 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
         {/* Latest lessons                                                    */}
         {/* ================================================================= */}
         <section id="lessons" className="bh-section bh-wrap" aria-labelledby="bh-lessons-h">
-          <div className="bh-head">
-            <div>
-              <h2 id="bh-lessons-h" className="bh-h2">
-                أحدث الدروس والمحاضرات الصوتية
+          <div className="bh-lessons-head">
+            <header className="bh-bandhead bh-bandhead--ink">
+              <h2 id="bh-lessons-h" className="bh-bandhead__title">
+                أحدث الدروس والمحاضرات
               </h2>
-              <p className="bh-sub">استمع مباشرة، أو حمّل الدرس بصيغة MP3</p>
-            </div>
+              <p className="bh-bandhead__sub">استمع مباشرة، أو حمّل الدرس بصيغة MP3</p>
+            </header>
 
             {singleLessonsCount > 0 && (
               <div className="bh-tabs" role="group" aria-label="تصفية الدروس">
@@ -437,6 +458,7 @@ export function HomeLibraryClient({ data, searchOpen = false, onSearchClose }: H
                     key={lesson.id}
                     lesson={lesson}
                     series={lesson.seriesId ? seriesMap.get(lesson.seriesId) : null}
+                    seriesPath={lesson.seriesId ? getSeriesPathLabel(data.series, lesson.seriesId) : undefined}
                     queue={filteredLessons}
                     showDate
                   />

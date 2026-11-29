@@ -92,111 +92,93 @@ export function QuoteMark({ kind, className }: { kind: "open" | "close"; classNa
   );
 }
 
+export interface JourneySegment {
+  id: string;
+  title: string;
+  done: number;
+  total: number;
+}
+
 /**
- * Progress as a growing vine. Leaves along the stem fill in as lessons are
- * completed, starting from the right (where Arabic reading begins); the wild
- * rose at the tip blooms when the whole series is done.
+ * Progress as a map of the series itself: one slim column per part (for
+ * "في رحاب القرآن", one per surah, in mushaf order), each filled by the share
+ * of its lessons the listener has completed. It answers "where am I in this
+ * journey?", not only "how much?". When a lesson was left halfway, the
+ * summary offers to continue it from the saved point.
  */
-export function ProgressVine({ completed, total }: { completed: number; total: number }) {
+export function SeriesJourney({
+  segments,
+  completed,
+  total,
+  resume,
+}: {
+  segments: JourneySegment[];
+  completed: number;
+  total: number;
+  resume?: { title: string; pct: number; onPlay: () => void } | null;
+}) {
+  const ar = (n: number) => n.toLocaleString("ar-EG");
   const safeTotal = Math.max(0, total);
   const done = Math.min(safeTotal, Math.max(0, completed));
   const pct = safeTotal > 0 ? Math.round((done / safeTotal) * 100) : 0;
-  const label = `أتممت ${done.toLocaleString("ar-EG")} من ${safeTotal.toLocaleString("ar-EG")} ${
-    safeTotal === 1 ? "درس" : "درساً"
-  }`;
+  const partsDone = segments.filter((s) => s.total > 0 && s.done >= s.total).length;
+  const lessonsLabel = safeTotal === 1 ? "درس" : "درساً";
 
   return (
-    <div
-      className="bh-vine"
-      role="progressbar"
-      aria-valuemin={0}
-      aria-valuemax={100}
-      aria-valuenow={pct}
-      aria-label={`${label} (${pct.toLocaleString("ar-EG")}٪)`}
-    >
-      <VineSvg className="bh-vine__svg bh-vine__svg--wide" width={1000} leaves={18} pct={pct} done={done} />
-      <VineSvg className="bh-vine__svg bh-vine__svg--narrow" width={420} leaves={8} pct={pct} done={done} />
-      <div className="bh-vine__caption">
-        <span className="bh-vine__count">{label}</span>
-        <span className="bh-vine__note">{vineMessage(pct)}</span>
+    <div className="bh-journey">
+      <div className="bh-journey__summary">
+        <div className="bh-journey__pct" aria-hidden="true">
+          {ar(pct)}
+          <span>٪</span>
+        </div>
+        <div className="bh-journey__text">
+          <div className="bh-journey__title">رحلتك في السلسلة</div>
+          <div className="bh-journey__line">
+            أتممت <strong>{ar(done)}</strong> من {ar(safeTotal)} {lessonsLabel}
+            {segments.length > 1 && (
+              <>
+                {" "}· اكتمل <strong>{ar(partsDone)}</strong> من {ar(segments.length)} قسماً
+              </>
+            )}
+          </div>
+        </div>
+        {resume && (
+          <button type="button" className="bh-btn bh-btn--quiet bh-btn--sm bh-journey__resume" onClick={resume.onPlay}>
+            <span className="bh-journey__resume-label">أكمل من حيث توقفت</span>
+            <bdi className="bh-journey__resume-title">
+              {resume.title} · {ar(resume.pct)}٪
+            </bdi>
+          </button>
+        )}
       </div>
+
+      {segments.length > 1 && (
+        <>
+          <div
+            className="bh-journey__map"
+            role="img"
+            aria-label={`خريطة التقدّم: اكتمل ${ar(partsDone)} من ${ar(segments.length)} قسماً، وأتممت ${ar(done)} من ${ar(safeTotal)} ${lessonsLabel}`}
+          >
+            {segments.map((s) => {
+              const f = s.total > 0 ? Math.min(1, s.done / s.total) : 0;
+              const state = f >= 1 ? "done" : f > 0 ? "part" : "none";
+              return (
+                <span
+                  key={s.id}
+                  className="bh-journey__seg"
+                  data-state={state}
+                  style={{ ["--fill" as string]: `${Math.round(f * 100)}%` }}
+                  title={`${s.title}: أتممت ${ar(s.done)} من ${ar(s.total)}`}
+                />
+              );
+            })}
+          </div>
+          <div className="bh-journey__ends" aria-hidden="true">
+            <span>{segments[0].title}</span>
+            <span>{segments[segments.length - 1].title}</span>
+          </div>
+        </>
+      )}
     </div>
-  );
-}
-
-function vineMessage(pct: number) {
-  if (pct >= 100) return "اكتملت السلسلة، تقبّل الله منك";
-  if (pct >= 50) return "تجاوزت النصف، بارك الله في همّتك";
-  if (pct > 0) return "بداية طيبة، واصل الاستماع";
-  return "كل درس تتمّه يُنبت ورقة على الغصن";
-}
-
-function VineSvg({
-  className,
-  width: W,
-  leaves: N,
-  pct,
-  done,
-}: {
-  className: string;
-  width: number;
-  leaves: number;
-  pct: number;
-  done: number;
-}) {
-  const H = 76;
-  const mid = 40;
-  const x0 = W - 14; // stem starts on the right
-  const x1 = 46; // and grows to the left, ending at the rose
-  const y = (x: number) => mid + 7 * Math.sin(((x0 - x) / (x0 - x1)) * Math.PI * 3);
-
-  let stem = `M ${x0} ${y(x0).toFixed(1)}`;
-  for (let x = x0 - 10; x >= x1; x -= 10) stem += ` L ${x} ${y(x).toFixed(1)}`;
-
-  const filled = pct >= 100 ? N : done > 0 ? Math.max(1, Math.floor((pct / 100) * N)) : 0;
-  const step = (x0 - x1 - 30) / N;
-
-  const leafPaths = Array.from({ length: N }, (_, i) => {
-    const bx = x0 - 18 - i * step;
-    const by = y(bx);
-    const up = i % 2 === 0;
-    const tx = bx - 26;
-    const ty = by + (up ? -21 : 21);
-    const mx = (bx + tx) / 2;
-    const my = (by + ty) / 2;
-    const dx = tx - bx;
-    const dy = ty - by;
-    const len = Math.hypot(dx, dy);
-    const nx = (-dy / len) * 7;
-    const ny = (dx / len) * 7;
-    const d = `M ${bx.toFixed(1)} ${by.toFixed(1)} Q ${(mx + nx).toFixed(1)} ${(my + ny).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)} Q ${(mx - nx).toFixed(1)} ${(my - ny).toFixed(1)} ${bx.toFixed(1)} ${by.toFixed(1)} Z`;
-    const rib = `M ${bx.toFixed(1)} ${by.toFixed(1)} L ${(tx + (bx - tx) * 0.18).toFixed(1)} ${(ty + (by - ty) * 0.18).toFixed(1)}`;
-    return { d, rib, on: i < filled };
-  });
-
-  const bloomed = pct >= 100;
-  const fx = x1 - 18;
-  const fy = y(x1);
-  const petals = Array.from({ length: 5 }, (_, i) => {
-    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-    const cx = fx + Math.cos(a) * 9;
-    const cy = fy + Math.sin(a) * 9;
-    return <circle key={i} cx={cx.toFixed(1)} cy={cy.toFixed(1)} r={8.5} />;
-  });
-
-  return (
-    <svg className={className} viewBox={`0 0 ${W} ${H}`} aria-hidden="true" focusable="false">
-      <path d={`${stem} L ${fx + 10} ${fy.toFixed(1)}`} className="bh-vine__stem" />
-      {leafPaths.map((l, i) => (
-        <g key={i} className={l.on ? "bh-vine__leaf is-on" : "bh-vine__leaf"}>
-          <path d={l.d} />
-          <path d={l.rib} className="bh-vine__rib" />
-        </g>
-      ))}
-      <g className={bloomed ? "bh-vine__rose is-on" : "bh-vine__rose"}>
-        {petals}
-        <circle cx={fx.toFixed(1)} cy={fy.toFixed(1)} r={4.5} className="bh-vine__heart" />
-      </g>
-    </svg>
   );
 }
