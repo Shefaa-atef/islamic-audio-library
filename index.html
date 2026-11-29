@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Islamic Audio Library — Design Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --sage: #9b9d7d;
+            --teal: #3a5a52;
+            --cream: #f5f1ed;
+            --clay: #c97b5a;
+            --text: #2a2420;
+            --text-light: #5a5450;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, var(--cream) 0%, #faf7f2 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: linear-gradient(to bottom, rgba(58, 90, 82, 0.95), rgba(155, 157, 125, 0.9));
+            color: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-bottom: 3px solid var(--clay);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 400;
+            letter-spacing: 0.02em;
+        }
+
+        header .subtitle {
+            font-size: 1.1rem;
+            font-weight: 300;
+            opacity: 0.95;
+            margin-bottom: 0.5rem;
+        }
+
+        header .description {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .designs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .design-card {
+            background: white;
+            border: 2px solid var(--sage);
+            border-radius: 2px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(42, 36, 32, 0.08);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .design-card:hover {
+            border-color: var(--clay);
+            box-shadow: 0 8px 24px rgba(201, 123, 90, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .design-card-header {
+            padding: 2rem;
+            border-bottom: 2px solid var(--sage);
+            background: linear-gradient(135deg, rgba(155, 157, 125, 0.05) 0%, rgba(58, 90, 82, 0.05) 100%);
+        }
+
+        .design-card h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--teal);
+            font-weight: 500;
+        }
+
+        .design-card .designer {
+            font-size: 0.95rem;
+            color: var(--clay);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .design-card .aesthetic {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            font-style: italic;
+            margin-bottom: 1rem;
+        }
+
+        .design-card-body {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        .design-card .features {
+            list-style: none;
+            margin: 1.5rem 0;
+        }
+
+        .design-card .features li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .design-card .features li:before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--clay);
+            font-weight: bold;
+        }
+
+        .design-link-section {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--sage);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--teal) 0%, var(--sage) 100%);
+            color: white;
+            padding: 0.9rem 2rem;
+            border-radius: 2px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .cta-button:hover {
+            background: linear-gradient(135deg, var(--clay) 0%, #c97b5a 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(201, 123, 90, 0.2);
+        }
+
+        .cta-button.secondary {
+            background: white;
+            color: var(--teal);
+            border: 2px solid var(--teal);
+            padding: 0.75rem 1.5rem;
+        }
+
+        .cta-button.secondary:hover {
+            background: var(--cream);
+            border-color: var(--clay);
+            color: var(--clay);
+        }
+
+        .info-section {
+            background: white;
+            border: 1px solid var(--sage);
+            border-radius: 2px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-section h3 {
+            color: var(--teal);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .info-item {
+            padding: 1rem;
+            border-left: 3px solid var(--clay);
+            background: rgba(201, 123, 90, 0.03);
+        }
+
+        .info-item h4 {
+            color: var(--clay);
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .info-item p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        .branch-status {
+            background: rgba(155, 157, 125, 0.1);
+            border-left: 4px solid var(--sage);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 2px;
+            font-size: 0.9rem;
+        }
+
+        .branch-status code {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 0.2rem 0.5rem;
+            border-radius: 2px;
+            font-family: 'Courier New', monospace;
+        }
+
+        footer {
+            background: linear-gradient(to top, rgba(42, 36, 32, 0.95), rgba(58, 90, 82, 0.9));
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: auto;
+            border-top: 3px solid var(--clay);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--clay);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+
+        .tech-badge {
+            background: rgba(155, 157, 125, 0.2);
+            color: var(--teal);
+            padding: 0.4rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .designs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🎨 Islamic Audio Library</h1>
+        <p class="subtitle">Design Showcase & Live Previews</p>
+        <p class="description">
+            Two complementary design directions for the Islamic Audio Library platform.
+            Explore both live implementations and choose the direction that best serves your vision.
+        </p>
+    </header>
+
+    <div class="container">
+        <div class="designs-grid">
+            <!-- Editorial Design -->
+            <div class="design-card">
+                <div class="design-card-header">
+                    <h2>Editorial Design</h2>
+                    <div class="designer">By Shefaa</div>
+                    <p class="aesthetic">Refined editorial approach with handwritten character and botanical motifs</p>
+                </div>
+                <div class="design-card-body">
+                    <p style="margin-bottom: 1rem; color: var(--text-light);">
+                        A modern editorial aesthetic that honors the written tradition. Features handwritten Arabic typography, botanical imagery, and a sophisticated color palette grounded in natural materials.
+                    </p>
+
+                    <div class="tech-stack">
+                        <span class="tech-badge">Thmanyah Display</span>
+                        <span class="tech-badge">Amiri Quran</span>
+                        <span class="tech-badge">Lama Sans</span>
+                        <span class="tech-badge">Cotton Paper</span>
+                    </div>
+
+                    <ul class="features">
+                        <li>Handwritten serif display typography</li>
+                        <li>Botanical watercolor imagery</li>
+                        <li>Cotton paper texture background</li>
+                        <li>Custom Qalam cursor</li>
+                        <li>Scroll-triggered animations</li>
+                        <li>Responsive ledger layouts</li>
+                    </ul>
+
+                    <div class="design-link-section">
+                        <div class="branch-status">
+                            <strong>Branch:</strong> <code>main</code>
+                        </div>
+                        <a href="https://Shefaa-atef.github.io/islamic-audio-library/" class="cta-button">View Live Design</a>
+                        <a href="https://github.com/Shefaa-atef/islamic-audio-library" class="cta-button secondary" style="margin-left: 0.5rem;">View on GitHub</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botanical Design -->
+            <div class="design-card">
+                <div class="design-card-header">
+                    <h2>Botanical Design</h2>
+                    <div class="designer">By Claude</div>
+                    <p class="aesthetic">Naturalistic botanical approach with engraved botanicals and historical typography</p>
+                </div>
+                <div class="design-card-body">
+                    <p style="margin-bottom: 1rem; color: var(--text-light);">
+                        A historically-inspired design that draws from botanical illustration traditions. Features classical typography, hand-colored botanical engravings, and a refined academic aesthetic.
+                    </p>
+
+                    <div class="tech-stack">
+                        <span class="tech-badge">Thulth</span>
+                        <span class="tech-badge">Markazi Text</span>
+                        <span class="tech-badge">Plex Arabic</span>
+                        <span class="tech-badge">Botanical Imagery</span>
+                    </div>
+
+                    <ul class="features">
+                        <li>Classical Thulth display typography</li>
+                        <li>Hand-colored botanical engravings</li>
+                        <li>Academic historical aesthetic</li>
+                        <li>Refined color palette</li>
+                        <li>Ornamental flourishes</li>
+                        <li>Print-inspired layouts</li>
+                    </ul>
+
+                    <div class="design-link-section">
+                        <div class="branch-status">
+                            <strong>Branch:</strong> <code>claude-botanical</code>
+                        </div>
+                        <a href="https://Shefaa-atef.github.io/islamic-audio-library/tree/claude-botanical" class="cta-button">View Live Design</a>
+                        <a href="https://github.com/Shefaa-atef/islamic-audio-library/tree/claude-botanical" class="cta-button secondary" style="margin-left: 0.5rem;">View on GitHub</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>🔄 Repository Structure</h3>
+            <p style="margin-bottom: 1.5rem; color: var(--text-light);">
+                Both designs live in the same repository under separate Git branches, allowing easy comparison and switching between approaches.
+            </p>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h4>📌 Main Branch</h4>
+                    <p><code>main</code> — Editorial Design with handwritten aesthetic and botanical elements</p>
+                </div>
+                <div class="info-item">
+                    <h4>🌿 Claude Botanical</h4>
+                    <p><code>claude-botanical</code> — Classical botanical design with historical typography</p>
+                </div>
+                <div class="info-item">
+                    <h4>🔗 Shared Codebase</h4>
+                    <p>Both designs reuse components, share the backend, differ in CSS and imagery</p>
+                </div>
+                <div class="info-item">
+                    <h4>🎨 Easy Comparison</h4>
+                    <p>Switch between branches to see both directions side-by-side</p>
+                </div>
+                <div class="info-item">
+                    <h4>🚀 GitHub Pages</h4>
+                    <p>Both branches auto-deploy to GitHub Pages for live preview</p>
+                </div>
+                <div class="info-item">
+                    <h4>💾 Version Control</h4>
+                    <p>Full git history preserved for both design directions</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>🛠️ Local Development</h3>
+            <p style="margin-bottom: 1.5rem; color: var(--text-light);">
+                Both designs are running locally in separate worktrees for independent development:
+            </p>
+            <div class="info-grid">
+                <div class="info-item">
+                    <h4>Editorial (This Design)</h4>
+                    <p>
+                        <code>E:\Projects\islamic-audio-library</code><br>
+                        Running on <code>http://localhost:3109/</code>
+                    </p>
+                </div>
+                <div class="info-item">
+                    <h4>Claude's Botanical</h4>
+                    <p>
+                        <code>E:\Projects\islamic-audio-library-claude-botanical</code><br>
+                        Running on <code>http://localhost:3107/</code>
+                    </p>
+                </div>
+                <div class="info-item">
+                    <h4>Original (Untouched)</h4>
+                    <p>
+                        <code>E:\Projects\islamic-audio-library-original</code><br>
+                        Running on <code>http://localhost:3108/</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h3>✨ Design Comparison</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--sage);">
+                        <th style="text-align: left; padding: 0.75rem; color: var(--teal);">Aspect</th>
+                        <th style="text-align: left; padding: 0.75rem; color: var(--teal);">Editorial Design</th>
+                        <th style="text-align: left; padding: 0.75rem; color: var(--teal);">Botanical Design</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr style="border-bottom: 1px solid var(--sage);">
+                        <td style="padding: 0.75rem; color: var(--text-light);"><strong>Display Font</strong></td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Thmanyah Display (handwritten)</td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Thulth (classical)</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--sage);">
+                        <td style="padding: 0.75rem; color: var(--text-light);"><strong>Text Font</strong></td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Lama Sans (modern)</td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Markazi Text (traditional)</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--sage);">
+                        <td style="padding: 0.75rem; color: var(--text-light);"><strong>Imagery</strong></td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Watercolor botanicals</td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Engraved botanicals</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--sage);">
+                        <td style="padding: 0.75rem; color: var(--text-light);"><strong>Aesthetic</strong></td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Modern editorial</td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Historical academic</td>
+                    </tr>
+                    <tr style="border-bottom: 1px solid var(--sage);">
+                        <td style="padding: 0.75rem; color: var(--text-light);"><strong>Mood</strong></td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Contemporary, warm, handmade</td>
+                        <td style="padding: 0.75rem; color: var(--text-light);">Scholarly, refined, timeless</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="info-section">
+            <h3>🚀 Next Steps</h3>
+            <ol style="margin-left: 2rem; color: var(--text-light); line-height: 1.8;">
+                <li><strong>Explore both designs</strong> — Visit the live previews above</li>
+                <li><strong>Review the code</strong> — Check both branches on GitHub</li>
+                <li><strong>Decide on direction</strong> — Which aesthetic better serves your vision?</li>
+                <li><strong>Merge or continue parallel</strong> — Keep both or merge preferred direction into main</li>
+                <li><strong>Implement features</strong> — Build out the chosen design across the full app</li>
+            </ol>
+        </div>
+    </div>
+
+    <footer>
+        <p>
+            Islamic Audio Library Design Showcase<br>
+            <a href="https://github.com/Shefaa-atef/islamic-audio-library">View Repository on GitHub</a> • 
+            <a href="https://github.com/Shefaa-atef/islamic-audio-library/tree/claude-botanical">Claude Botanical Branch</a>
+        </p>
+        <p style="margin-top: 1rem; opacity: 0.8;">
+            أنزله بعلمه — Both designs preserve the core mission of accessibility and reverence for Islamic learning.
+        </p>
+    </footer>
+</body>
+</html>
