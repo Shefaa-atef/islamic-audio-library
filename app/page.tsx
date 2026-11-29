@@ -2,13 +2,23 @@
 
 import React, { useEffect, useState } from "react";
 import type { DatabasePayload } from "@/lib/types";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { HomeLibraryClient } from "@/components/HomeLibraryClient";
+import { EditorialNavbar } from "@/components/editorial/EditorialNavbar";
+import { EditorialHomeClient } from "@/components/editorial/EditorialHomeClient";
+import { EditorialFooter } from "@/components/editorial/EditorialFooter";
 import fallbackData from "@/data/db.json";
+import "./editorial-home.css";
 
 export default function HomePage() {
-  const [data, setData] = useState<DatabasePayload>(fallbackData as unknown as DatabasePayload);
+  const [data, setData] = useState<DatabasePayload>(
+    fallbackData as unknown as DatabasePayload
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.editorialHome = "true";
+    return () => {
+      delete document.documentElement.dataset.editorialHome;
+    };
+  }, []);
 
   useEffect(() => {
     fetch("/api/data", { cache: "no-store" })
@@ -22,10 +32,10 @@ export default function HomePage() {
   }, []);
 
   return (
-    <>
-      <Navbar siteName={data.settings.siteName} />
-      <HomeLibraryClient data={data} />
-      <Footer settings={data.settings} />
-    </>
+    <div className="editorial-root min-h-screen flex flex-col">
+      <EditorialNavbar siteName={data.settings.siteName} />
+      <EditorialHomeClient data={data} />
+      <EditorialFooter settings={data.settings} />
+    </div>
   );
 }

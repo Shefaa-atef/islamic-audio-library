@@ -1,0 +1,303 @@
+/* ============================================================================
+   Historic Feminine Botanical Editorial Homepage — منصة «أنزله بعلمه»
+   One continuous cold-press cotton paper surface — scoped exclusively to `/`
+   Fonts: TS Kairouan Text FREE + Lama Sans + Amiri Quran + Aref Ruqaa
+   ============================================================================ */
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "TS Kairouan";
+  src: url("/fonts/TSKairouanTextFREE-Bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lama Sans";
+  src: url("/fonts/LamaSans-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Local";
+  src: url("/fonts/Amiri-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Local";
+  src: url("/fonts/Amiri-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Amiri Quran Local";
+  src: url("/fonts/AmiriQuran-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Aref Ruqaa Local";
+  src: url("/fonts/ArefRuqaa-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Arabic Local";
+  src: url("/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================================
+   Heirloom Cotton Paper + Muted Botanical Sage + Dusty Rose Palette
+   ============================================================================ */
+
+.editorial-root {
+  --ed-paper: #F5F1E9;
+  --ed-paper-soft: #FAF7F1;
+  --ed-sage-wash: #E4E7DE;
+  --ed-sage-mid: #95A188;
+  --ed-sage-deep: #55614E;
+  --ed-sage-darker: #3F4939;
+  --ed-rose-dusty: #C799A3;
+  --ed-rose-wash: #EFE2E5;
+  --ed-berry-faded: #7A4254;
+  --ed-berry-deep: #5E2F3F;
+  --ed-taupe-gold: #B39D7B;
+  --ed-hairline: #DCD7CC;
+  --ed-hairline-sage: #C7CDC0;
+  --ed-ink: #2E2D28;
+  --ed-ink-soft: #57554D;
+  --ed-ink-muted: #76736A;
+
+  --font-ed-serif: "TS Kairouan", "Amiri", Georgia, serif;
+  --font-ed-ui: "Lama Sans", "IBM Plex Arabic Local", "Tajawal", sans-serif;
+  --font-ed-quran: "Amiri Quran Local", "Amiri", Georgia, serif;
+  --font-ed-script: "Aref Ruqaa Local", "TS Kairouan", serif;
+
+  font-family: var(--font-ed-ui);
+  color: var(--ed-ink);
+  background-color: var(--ed-paper);
+  overflow-x: clip;
+}
+
+/* Continuous cold-press cotton-paper surface across the entire homepage */
+html[data-editorial-home="true"],
+html[data-editorial-home="true"] body {
+  background-color: #F5F1E9;
+  color: #2E2D28;
+  overflow-x: clip;
+}
+
+.editorial-paper-canvas {
+  background-color: #F5F1E9;
+  background-image:
+    radial-gradient(ellipse 90% 35% at 50% 0%, rgba(255, 253, 249, 0.55), transparent 70%),
+    radial-gradient(ellipse 70% 30% at 15% 28%, rgba(239, 226, 229, 0.35), transparent 65%),
+    radial-gradient(ellipse 65% 28% at 88% 72%, rgba(228, 231, 222, 0.35), transparent 65%),
+    url("/images/editorial/cotton-paper.webp");
+  background-size: 100% 100%, 100% 100%, 100% 100%, 560px 560px;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat;
+}
+
+/* Soft muted-sage botanical paper band (seamless tonal shift, zero hard box) */
+.editorial-sage-band {
+  background-color: rgba(224, 229, 218, 0.52);
+  background-image:
+    linear-gradient(180deg, rgba(245, 241, 233, 0.35) 0%, transparent 12%, transparent 88%, rgba(245, 241, 233, 0.35) 100%),
+    url("/images/editorial/cotton-paper.webp");
+  background-size: 100% 100%, 560px 560px;
+  background-blend-mode: normal, multiply;
+}
+
+/* Typography role utilities */
+.font-ed-serif {
+  font-family: var(--font-ed-serif);
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+.font-ed-quote {
+  font-family: "Amiri Local", "Amiri", Georgia, serif;
+  font-feature-settings: "liga" 1, "calt" 1, "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-ed-ui {
+  font-family: var(--font-ed-ui);
+}
+
+.font-ed-quran {
+  font-family: var(--font-ed-quran);
+  font-feature-settings: "liga" 1, "calt" 1, "ccmp" 1, "mark" 1, "mkmk" 1;
+}
+
+.font-ed-script {
+  font-family: var(--font-ed-script);
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
+/* Seamless botanical optical integration into cotton paper */
+.botanical-paper-blend {
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Harmonize shared NotificationBell cleanly on cotton paper */
+.editorial-bell-wrap > div > button {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 9999px !important;
+  border: 1px solid #D5D1C7 !important;
+  background-color: rgba(250, 247, 241, 0.85) !important;
+  color: #55614E !important;
+}
+
+.editorial-bell-wrap > div > button:hover {
+  border-color: #7A4254 !important;
+  color: #7A4254 !important;
+  background-color: #FAF7F1 !important;
+}
+
+.editorial-bell-wrap > div > button span {
+  background-color: #7A4254 !important;
+  color: #FAF7F1 !important;
+}
+
+/* Harmonize shared ShareMenu inside literary lesson rows */
+.editorial-share-wrap button {
+  min-height: 38px;
+  border-radius: 9999px !important;
+  border: 1px solid #D6D1C6 !important;
+  background-color: transparent !important;
+  color: #57554D !important;
+  padding: 0.3rem 0.55rem !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  font-family: var(--font-ed-ui) !important;
+}
+
+@media (min-width: 640px) {
+  .editorial-share-wrap button {
+    padding: 0.35rem 0.8rem !important;
+    font-size: 13px !important;
+  }
+}
+
+.editorial-share-wrap button:hover {
+  border-color: #7A4254 !important;
+  color: #7A4254 !important;
+  background-color: rgba(239, 226, 229, 0.45) !important;
+}
+
+/* Harmonize sticky AudioPlayerBar on the homepage only */
+html[data-editorial-home="true"] .fixed.bottom-0.inset-x-0.z-50 {
+  background-color: rgba(250, 247, 241, 0.96) !important;
+  border-top: 1px solid #D5D0C5 !important;
+  box-shadow: 0 -8px 30px rgba(46, 45, 40, 0.08) !important;
+}
+
+html[data-editorial-home="true"] input[type="range"].audio-range::-webkit-slider-thumb {
+  background: #7A4254;
+  border-color: #FAF7F1;
+}
+
+/* Accessible focus rings */
+.editorial-root a:focus-visible,
+.editorial-root button:focus-visible,
+.editorial-root input:focus-visible {
+  outline: 2px solid #7A4254;
+  outline-offset: 2px;
+}
+
+/* Gentle, serene editorial entrance */
+@keyframes editorialRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ed-reveal {
+  animation: editorialRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ed-reveal-1 {
+  animation-delay: 0.08s;
+}
+
+.ed-reveal-2 {
+  animation-delay: 0.16s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ed-reveal,
+  .ed-reveal-1,
+  .ed-reveal-2 {
+    animation: none !important;
+    transition: none !important;
+  }
+}
