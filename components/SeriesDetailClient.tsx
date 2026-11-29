@@ -17,8 +17,10 @@ import type { Lesson, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { LessonRow } from "./LessonRow";
 import { ShareMenu } from "./ShareMenu";
+import { SeriesProgressOrb } from "./SeriesProgressOrb";
 import { formatTotalDurationArabic } from "@/lib/format";
 import {
+  getDescendantSeriesIds,
   getDirectChildSeries,
   getRecursiveSeriesStats,
   getSeriesAncestors,
@@ -37,9 +39,21 @@ export function SeriesDetailClient({
   allLessons?: Lesson[];
   sheikhName: string;
 }) {
-  const { playLesson } = useAudioPlayer();
+  const { playLesson, progressMap } = useAudioPlayer();
   const [lessonsPage, setLessonsPage] = useState(1);
   const LESSONS_PER_PAGE = 5;
+
+  const getCompletedCountForSeries = (targetSeriesId: string, fallbackLessons: Lesson[]) => {
+    if (allSeries.length > 0 && allLessons.length > 0) {
+      const ids = getDescendantSeriesIds(allSeries, targetSeriesId);
+      return allLessons.filter(
+        (l) => l.seriesId && ids.has(l.seriesId) && progressMap[l.id]?.completed
+      ).length;
+    }
+    return fallbackLessons.filter((l) => progressMap[l.id]?.completed).length;
+  };
+
+  const seriesCompletedCount = getCompletedCountForSeries(series.id, lessons);
 
   useEffect(() => {
     setLessonsPage(1);
@@ -55,7 +69,9 @@ export function SeriesDetailClient({
     setLessonsPage(clamped);
     const el = document.getElementById("series-lessons");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 120;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
   };
 
@@ -83,7 +99,7 @@ export function SeriesDetailClient({
   }, [allSeries, allLessons, series.id, lessons, childSeries.length]);
 
   return (
-    <main className="flex-1 pb-24">
+    <main className="flex-1 pb-6">
       {/* Series Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-b from-[#FAF3F6] via-white to-[#F6FAF7] border-b border-[#EAD5E1]">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#EBC6DD]/30 rounded-full blur-3xl -z-10 pointer-events-none" />
@@ -144,62 +160,73 @@ export function SeriesDetailClient({
             >
               {series.status === "completed" ? "سلسلة مكتملة" : "سلسلة مستمرة ومحدثة"}
             </span>
-            <span className="text-xs text-[#6E4E65] font-medium hidden sm:inline">
-              {sheikhName.startsWith("الأستاذة") ? sheikhName : `الأستاذة ${sheikhName}`}
-            </span>
           </div>
 
-          {/* Series Title */}
-          <h1 className="font-serif-arabic text-3xl sm:text-5xl font-bold leading-tight text-[#2B1626]">
-            {series.title}
-          </h1>
+          {/* Series Title + Personal Circular Progress Orb */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-serif-arabic text-3xl sm:text-5xl font-bold leading-tight text-[#2B1626]">
+                {series.title}
+              </h1>
 
-          {/* Series Description */}
-          {series.description && (
-            <p className="mt-4 text-sm sm:text-base text-[#5C3D55] leading-relaxed max-w-3xl">
-              {series.description}
-            </p>
-          )}
-
-          {/* Action Row & Stats */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            {lessons.length > 0 && (
-              <button
-                type="button"
-                onClick={() => playLesson(lessons[0], lessons)}
-                className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#8E3A7A] hover:bg-[#752D64] text-white font-bold shadow-[0_6px_20px_rgba(142,58,122,0.28)] transition-all cursor-pointer transform hover:-translate-y-0.5"
-              >
-                <Play className="w-4 h-4 fill-current mr-[-2px]" />
-                <span>تشغيل من الدرس الأول</span>
-              </button>
-            )}
-
-            <div className="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-2xl bg-white border border-[#EAD5E1] text-xs sm:text-sm text-[#5C3D55] shadow-2xs">
-              {childSeries.length > 0 && (
-                <>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E5741]">
-                    <FolderOpen className="w-4 h-4 text-[#3D6B52]" />
-                    {childSeries.length}{" "}
-                    {childSeries.length === 1 ? "قائمة فرعية" : "قوائم فرعية"}
-                  </span>
-                  <span className="h-3.5 w-[1px] bg-[#EAD5E1]" />
-                </>
+              {/* Series Description */}
+              {series.description && (
+                <p className="mt-4 text-sm sm:text-base text-[#5C3D55] leading-relaxed max-w-3xl">
+                  {series.description}
+                </p>
               )}
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#8E3A7A]">
-                <BookOpen className="w-4 h-4 text-[#3D6B52]" />
-                {recursiveStats.totalLessonsCount}{" "}
-                {recursiveStats.totalLessonsCount === 1 ? "درس مسجل" : "دروس مسجلة"}
-              </span>
-              {recursiveStats.totalSeconds > 0 && (
-                <>
-                  <span className="h-3.5 w-[1px] bg-[#EAD5E1]" />
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <Clock className="w-4 h-4 text-[#B8559B]" />
-                    {formatTotalDurationArabic(recursiveStats.totalSeconds)}
+
+              {/* Action Row & Stats */}
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                {lessons.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => playLesson(lessons[0], lessons)}
+                    className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-2xl bg-[#8E3A7A] hover:bg-[#752D64] text-white font-bold shadow-[0_6px_20px_rgba(142,58,122,0.28)] transition-all cursor-pointer transform hover:-translate-y-0.5"
+                  >
+                    <Play className="w-4 h-4 fill-current mr-[-2px]" />
+                    <span>تشغيل من الدرس الأول</span>
+                  </button>
+                )}
+
+                <div className="inline-flex flex-wrap items-center gap-4 px-4 py-2.5 rounded-2xl bg-white border border-[#EAD5E1] text-xs sm:text-sm text-[#5C3D55] shadow-2xs">
+                  {childSeries.length > 0 && (
+                    <>
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#2E5741]">
+                        <FolderOpen className="w-4 h-4 text-[#3D6B52]" />
+                        {childSeries.length}{" "}
+                        {childSeries.length === 1 ? "قائمة فرعية" : "قوائم فرعية"}
+                      </span>
+                      <span className="h-3.5 w-[1px] bg-[#EAD5E1]" />
+                    </>
+                  )}
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-[#8E3A7A]">
+                    <BookOpen className="w-4 h-4 text-[#3D6B52]" />
+                    {recursiveStats.totalLessonsCount}{" "}
+                    {recursiveStats.totalLessonsCount === 1 ? "درس مسجل" : "دروس مسجلة"}
                   </span>
-                </>
-              )}
+                  {recursiveStats.totalSeconds > 0 && (
+                    <>
+                      <span className="h-3.5 w-[1px] bg-[#EAD5E1]" />
+                      <span className="inline-flex items-center gap-1.5 font-medium">
+                        <Clock className="w-4 h-4 text-[#B8559B]" />
+                        {formatTotalDurationArabic(recursiveStats.totalSeconds)}
+                      </span>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
+
+            {recursiveStats.totalLessonsCount > 0 && (
+              <div className="shrink-0">
+                <SeriesProgressOrb
+                  completedCount={seriesCompletedCount}
+                  totalCount={recursiveStats.totalLessonsCount}
+                  variant="hero"
+                />
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -230,6 +257,7 @@ export function SeriesDetailClient({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {childSeries.map((child) => {
               const childStats = getRecursiveSeriesStats(allSeries, allLessons, child.id);
+              const childCompleted = getCompletedCountForSeries(child.id, []);
               return (
                 <Link
                   key={child.id}
@@ -241,15 +269,15 @@ export function SeriesDetailClient({
                       <div className="w-10 h-10 rounded-xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] flex items-center justify-center group-hover:bg-[#2E5741] group-hover:text-white transition-colors">
                         <FolderOpen className="w-5 h-5" />
                       </div>
-                      <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
-                          child.status === "completed"
-                            ? "bg-[#EBF4EE] text-[#2E5741] border-[#C8DFCF]"
-                            : "bg-[#FAF3F6] text-[#8E3A7A] border-[#EBC6DD]"
-                        }`}
-                      >
-                        {child.status === "completed" ? "مكتملة" : "مستمرة"}
-                      </span>
+                      <div className="flex items-center gap-2">
+                        {childStats.totalLessonsCount > 0 && (
+                          <SeriesProgressOrb
+                            completedCount={childCompleted}
+                            totalCount={childStats.totalLessonsCount}
+                            variant="compact"
+                          />
+                        )}
+                      </div>
                     </div>
 
                     <h3 className="font-serif-arabic text-xl font-bold text-[#2B1626] group-hover:text-[#8E3A7A] transition-colors leading-snug">
@@ -291,7 +319,7 @@ export function SeriesDetailClient({
 
       {/* Direct Series Lessons List Section */}
       {(lessons.length > 0 || childSeries.length === 0) && (
-        <section id="series-lessons" className="max-w-5xl mx-auto px-4 mt-12 scroll-mt-24">
+        <section id="series-lessons" className="max-w-5xl mx-auto px-4 mt-12 scroll-mt-36">
           <div className="flex items-center justify-between gap-4 mb-6 pb-3 border-b border-[#EAD5E1]">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-[#FAF3F6] border border-[#EBC6DD] text-[#8E3A7A] flex items-center justify-center">

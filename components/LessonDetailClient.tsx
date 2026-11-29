@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  CheckCircle2,
   Clock,
   Download,
   Headphones,
@@ -24,6 +25,7 @@ import { useAudioPlayer } from "./AudioPlayerContext";
 import { LessonRow } from "./LessonRow";
 import { formatDuration } from "@/lib/format";
 import { ShareMenu } from "./ShareMenu";
+import { SeriesProgressOrb } from "./SeriesProgressOrb";
 
 export function LessonDetailClient({
   lesson,
@@ -36,8 +38,18 @@ export function LessonDetailClient({
   relatedLessons: Lesson[];
   sheikhName: string;
 }) {
-  const { currentLesson, isPlaying, playLesson, togglePlay, seek, skipBy, currentTime, duration } =
-    useAudioPlayer();
+  const {
+    currentLesson,
+    isPlaying,
+    playLesson,
+    togglePlay,
+    seek,
+    skipBy,
+    currentTime,
+    duration,
+    progressMap,
+    toggleLessonCompleted,
+  } = useAudioPlayer();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const mindMaps = useMemo(
     () => normalizeMindMapImages(lesson.mindMapImages),
@@ -70,6 +82,7 @@ export function LessonDetailClient({
 
   // Determine Previous & Next Lessons
   const queueToUse = relatedLessons.length > 0 ? relatedLessons : [lesson];
+  const otherRelatedLessons = relatedLessons.filter((l) => l.id !== lesson.id);
   const currentIndex = queueToUse.findIndex((l) => l.id === lesson.id);
   const prevLesson = currentIndex > 0 ? queueToUse[currentIndex - 1] : null;
   const nextLesson =
@@ -93,7 +106,7 @@ export function LessonDetailClient({
   const isQuranCategory = lesson.category.includes("تفسير") || lesson.category.includes("قرآن");
 
   return (
-    <main className="flex-1 max-w-4xl mx-auto w-full px-4 py-8 sm:py-12 pb-28">
+    <main className="flex-1 max-w-4xl mx-auto w-full px-4 pt-8 sm:pt-12 pb-6">
       {/* Breadcrumb Navigation */}
       <nav className="mb-6 flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#5C3D55]">
         <Link
@@ -149,27 +162,43 @@ export function LessonDetailClient({
             )}
           </div>
 
-          {/* Title */}
-          <h1 className="font-serif-arabic text-2xl sm:text-4xl font-bold leading-snug text-[#2B1626]">
-            {lesson.title}
-          </h1>
+          {/* Title + Series Personal Progress Orb */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="min-w-0 flex-1">
+              <h1 className="font-serif-arabic text-2xl sm:text-4xl font-bold leading-snug text-[#2B1626]">
+                {lesson.title}
+              </h1>
 
-          <p className="mt-2 text-xs sm:text-sm text-[#5C3D55] font-medium">
-            {sheikhName.startsWith("الأستاذة") ? sheikhName : `الأستاذة ${sheikhName}`}
-          </p>
+              <p className="mt-2 text-xs sm:text-sm text-[#5C3D55] font-medium">
+                {sheikhName.startsWith("الأستاذة") ? sheikhName : `الأستاذة ${sheikhName}`}
+              </p>
 
-          {/* Meta Info Row */}
-          <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[#6E4E65] pt-4 border-t border-[#EAD5E1]/60">
-            {lesson.durationSeconds > 0 && (
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <Clock className="w-4 h-4 text-[#B8559B]" />
-                {formatDuration(lesson.durationSeconds)}
-              </span>
+              {/* Meta Info Row */}
+              <div className="mt-5 flex flex-wrap items-center gap-4 text-xs text-[#6E4E65] pt-4 border-t border-[#EAD5E1]/60">
+                {lesson.durationSeconds > 0 && (
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <Clock className="w-4 h-4 text-[#B8559B]" />
+                    {formatDuration(lesson.durationSeconds)}
+                  </span>
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <Headphones className="w-4 h-4 text-[#D68FBF]" />
+                  عدد مرات الاستماع: {lesson.playsCount.toLocaleString("ar-EG")}
+                </span>
+              </div>
+            </div>
+
+            {series && queueToUse.length > 0 && (
+              <div className="shrink-0">
+                <SeriesProgressOrb
+                  completedCount={
+                    queueToUse.filter((l) => progressMap[l.id]?.completed).length
+                  }
+                  totalCount={queueToUse.length}
+                  variant="hero"
+                />
+              </div>
             )}
-            <span className="inline-flex items-center gap-1.5">
-              <Headphones className="w-4 h-4 text-[#D68FBF]" />
-              {lesson.playsCount.toLocaleString("ar-EG")} استماع
-            </span>
           </div>
 
           {/* 3. In-Page Audio Player Box */}
@@ -206,8 +235,8 @@ export function LessonDetailClient({
 
             {/* In-page Controls Row */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                {/* 15s backward */}
+              <div dir="ltr" className="flex items-center gap-2">
+                {/* 15s backward (Left) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -217,13 +246,14 @@ export function LessonDetailClient({
                   title="تراجع 15 ثانية"
                   className="p-2 rounded-xl text-[#5C3D55] hover:bg-[#FAF3F6] border border-[#EAD5E1] transition-colors cursor-pointer flex items-center gap-1 text-xs"
                 >
-                  <RotateCw className="w-4 h-4 text-[#8E3A7A]" />
-                  <span>15-</span>
+                  <RotateCcw className="w-4 h-4 text-[#8E3A7A]" />
+                  <span>-15</span>
                 </button>
 
                 {/* Primary Play Button */}
                 <button
                   type="button"
+                  dir="rtl"
                   onClick={handlePrimaryPlay}
                   className="inline-flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-gradient-to-r from-[#8E3A7A] to-[#B8559B] hover:opacity-95 text-white font-bold shadow-[0_4px_16px_rgba(184,85,155,0.35)] transition-all cursor-pointer transform hover:-translate-y-0.5"
                 >
@@ -240,7 +270,7 @@ export function LessonDetailClient({
                   )}
                 </button>
 
-                {/* 15s forward */}
+                {/* 15s forward (Right) */}
                 <button
                   type="button"
                   onClick={() => {
@@ -251,12 +281,25 @@ export function LessonDetailClient({
                   className="p-2 rounded-xl text-[#5C3D55] hover:bg-[#FAF3F6] border border-[#EAD5E1] transition-colors cursor-pointer flex items-center gap-1 text-xs"
                 >
                   <span>+15</span>
-                  <RotateCcw className="w-4 h-4 text-[#8E3A7A]" />
+                  <RotateCw className="w-4 h-4 text-[#8E3A7A]" />
                 </button>
               </div>
 
-              {/* Download & Share */}
-              <div className="flex items-center gap-2">
+              {/* Mark Completed, Download & Share */}
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleLessonCompleted(lesson.id)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors shadow-2xs cursor-pointer ${
+                    progressMap[lesson.id]?.completed
+                      ? "border-[#C8DFCF] bg-[#EBF4EE] text-[#2E5741] hover:bg-[#D9EBDF]"
+                      : "border-[#EAD5E1] bg-white text-[#5C3D55] hover:border-[#3D6B52] hover:text-[#2E5741]"
+                  }`}
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>{progressMap[lesson.id]?.completed ? "تم الاستماع ✓" : "تحديد كمكتمل"}</span>
+                </button>
+
                 {lesson.audioUrl && (
                   <a
                     href={lesson.audioUrl}
@@ -502,61 +545,83 @@ export function LessonDetailClient({
         </div>
       )}
 
-      {/* 2. Previous & Next Lesson Navigation Cards */}
-      <section className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Previous Lesson Card */}
-        {prevLesson ? (
-          <Link
-            href={`/lessons/${prevLesson.id}`}
-            className="group p-5 rounded-2xl border border-[#EAD5E1] bg-white hover:border-[#8E3A7A] hover:shadow-sm transition-all flex flex-col justify-between"
-          >
-            <div className="flex items-center gap-1 text-xs font-semibold text-[#6E4E65] group-hover:text-[#8E3A7A] mb-2">
-              <ChevronRight className="w-4 h-4 text-[#8E3A7A]" />
-              <span>الدرس السابق</span>
-            </div>
-            <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] line-clamp-2">
-              {prevLesson.title}
-            </div>
-            {prevLesson.durationSeconds > 0 && (
-              <div className="mt-2 text-xs text-[#6E4E65]">
-                {formatDuration(prevLesson.durationSeconds)}
+      {/* 2. Previous & Next Lesson Navigation Cards (only when series has 2+ lessons) */}
+      {(prevLesson || nextLesson) && (
+        <section
+          className={`mt-7 grid grid-cols-1 gap-3.5 ${
+            queueToUse.length >= 3 || (prevLesson && nextLesson)
+              ? "sm:grid-cols-2"
+              : "sm:grid-cols-1"
+          }`}
+        >
+          {/* Previous Lesson Card */}
+          {prevLesson ? (
+            <Link
+              href={`/lessons/${prevLesson.id}`}
+              className="group px-4 sm:px-5 py-3.5 rounded-2xl border border-[#EAD5E1] bg-gradient-to-r from-white via-white to-[#FDF7FA] hover:border-[#8E3A7A]/60 hover:shadow-md hover:shadow-[#8E3A7A]/5 transition-all flex items-center gap-3.5"
+            >
+              <span className="w-10 h-10 rounded-full bg-[#FAF0F6] text-[#8E3A7A] group-hover:bg-[#8E3A7A] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                <ChevronRight className="w-5 h-5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <div className="min-w-0 flex-1 text-right">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[11px] font-bold text-[#8E3A7A] bg-[#FAF0F6] px-2 py-0.5 rounded-full">
+                    الدرس السابق
+                  </span>
+                  {prevLesson.durationSeconds > 0 && (
+                    <span className="text-[11px] text-[#6E4E65] inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {formatDuration(prevLesson.durationSeconds)}
+                    </span>
+                  )}
+                </div>
+                <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] truncate transition-colors">
+                  {prevLesson.title}
+                </div>
               </div>
-            )}
-          </Link>
-        ) : (
-          <div className="p-5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/50 text-xs text-[#6E4E65] flex items-center justify-center">
-            هذا هو الدرس الأول في هذه المجموعة
-          </div>
-        )}
+            </Link>
+          ) : queueToUse.length >= 3 ? (
+            <div className="px-5 py-3.5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/40 text-xs text-[#6E4E65] flex items-center justify-center">
+              هذا هو الدرس الأول في هذه المجموعة
+            </div>
+          ) : null}
 
-        {/* Next Lesson Card */}
-        {nextLesson ? (
-          <Link
-            href={`/lessons/${nextLesson.id}`}
-            className="group p-5 rounded-2xl border border-[#EAD5E1] bg-white hover:border-[#8E3A7A] hover:shadow-sm transition-all flex flex-col justify-between text-left sm:text-left"
-          >
-            <div className="flex items-center justify-end gap-1 text-xs font-semibold text-[#6E4E65] group-hover:text-[#8E3A7A] mb-2">
-              <span>الدرس التالي</span>
-              <ChevronLeft className="w-4 h-4 text-[#8E3A7A]" />
-            </div>
-            <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] line-clamp-2 text-right">
-              {nextLesson.title}
-            </div>
-            {nextLesson.durationSeconds > 0 && (
-              <div className="mt-2 text-xs text-[#6E4E65] text-right">
-                {formatDuration(nextLesson.durationSeconds)}
+          {/* Next Lesson Card */}
+          {nextLesson ? (
+            <Link
+              href={`/lessons/${nextLesson.id}`}
+              className="group px-4 sm:px-5 py-3.5 rounded-2xl border border-[#EAD5E1] bg-gradient-to-l from-white via-white to-[#FDF7FA] hover:border-[#8E3A7A]/60 hover:shadow-md hover:shadow-[#8E3A7A]/5 transition-all flex items-center justify-between gap-3.5"
+            >
+              <div className="min-w-0 flex-1 text-right">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-[11px] font-bold text-[#8E3A7A] bg-[#FAF0F6] px-2 py-0.5 rounded-full">
+                    الدرس التالي
+                  </span>
+                  {nextLesson.durationSeconds > 0 && (
+                    <span className="text-[11px] text-[#6E4E65] inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" />
+                      {formatDuration(nextLesson.durationSeconds)}
+                    </span>
+                  )}
+                </div>
+                <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] truncate transition-colors">
+                  {nextLesson.title}
+                </div>
               </div>
-            )}
-          </Link>
-        ) : (
-          <div className="p-5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/50 text-xs text-[#6E4E65] flex items-center justify-center">
-            وصلت إلى آخر درس مسجل في هذه المجموعة
-          </div>
-        )}
-      </section>
+              <span className="w-10 h-10 rounded-full bg-[#FAF0F6] text-[#8E3A7A] group-hover:bg-[#8E3A7A] group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                <ChevronLeft className="w-5 h-5 transition-transform group-hover:-translate-x-0.5" />
+              </span>
+            </Link>
+          ) : queueToUse.length >= 3 ? (
+            <div className="px-5 py-3.5 rounded-2xl border border-dashed border-[#EAD5E1] bg-[#FAF3F6]/40 text-xs text-[#6E4E65] flex items-center justify-center">
+              وصلت إلى آخر درس مسجل في هذه المجموعة
+            </div>
+          ) : null}
+        </section>
+      )}
 
-      {/* 2. Related Lessons / Series Lessons */}
-      {relatedLessons.length > 0 && (
+      {/* 3. Related Lessons / Series Lessons (only when there are other lessons) */}
+      {otherRelatedLessons.length > 0 && (
         <section className="mt-14">
           <div className="flex items-center justify-between gap-4 mb-6 pb-3 border-b border-[#EAD5E1]">
             <div>
@@ -579,9 +644,7 @@ export function LessonDetailClient({
           </div>
 
           <div className="space-y-3.5">
-            {relatedLessons
-              .filter((l) => l.id !== lesson.id)
-              .map((item) => (
+            {otherRelatedLessons.map((item) => (
                 <LessonRow
                   key={item.id}
                   lesson={item}

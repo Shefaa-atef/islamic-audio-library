@@ -3,16 +3,18 @@
 import React from "react";
 import Link from "next/link";
 import {
+  Calendar,
   CheckCircle2,
   Clock,
   Download,
+  Headphones,
   Image as ImageIcon,
   Pause,
   Play,
 } from "lucide-react";
 import type { Lesson, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
-import { formatDuration } from "@/lib/format";
+import { formatArabicDate, formatDuration, formatHijriDate } from "@/lib/format";
 import { ShareMenu } from "./ShareMenu";
 
 interface LessonRowProps {
@@ -20,10 +22,11 @@ interface LessonRowProps {
   series?: Series | null;
   queue?: Lesson[];
   showEpisodeBadge?: boolean;
+  showDate?: boolean;
 }
 
-export function LessonRow({ lesson, series, queue, showEpisodeBadge }: LessonRowProps) {
-  const { currentLesson, isPlaying, playLesson, progressMap } = useAudioPlayer();
+export function LessonRow({ lesson, series, queue, showEpisodeBadge, showDate }: LessonRowProps) {
+  const { currentLesson, isPlaying, playLesson, progressMap, toggleLessonCompleted } = useAudioPlayer();
 
   const isCurrent = currentLesson?.id === lesson.id;
   const isThisPlaying = isCurrent && isPlaying;
@@ -132,19 +135,46 @@ export function LessonRow({ lesson, series, queue, showEpisodeBadge }: LessonRow
             </div>
           )}
 
-          {/* Meta footer: Duration (only if > 0) & Actions */}
+          {/* Meta footer: Duration (if > 0), Hijri + Gregorian Date (when showDate), & Actions */}
           <div className="mt-3 pt-2.5 border-t border-[#FAF3F6] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E4E65]">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               {lesson.durationSeconds > 0 && (
                 <span className="inline-flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-[#D68FBF]" />
                   {formatDuration(lesson.durationSeconds)}
                 </span>
               )}
+              <span className="inline-flex items-center gap-1 text-[11px] text-[#6E4E65]">
+                <Headphones className="w-3 h-3 text-[#B8559B] shrink-0" />
+                <span>عدد مرات الاستماع: {lesson.playsCount.toLocaleString("ar-EG")}</span>
+              </span>
+              {showDate && lesson.publishedAt && (
+                <span className="inline-flex flex-wrap items-center gap-1.5 text-[11px] text-[#7A5B71]">
+                  <Calendar className="w-3 h-3 text-[#3D6B52] shrink-0" />
+                  <span className="font-medium text-[#5C3D55]">تاريخ الإضافة:</span>
+                  <span>{formatHijriDate(lesson.publishedAt)}</span>
+                  <span className="text-[#D68FBF]">•</span>
+                  <span>{formatArabicDate(lesson.publishedAt)} م</span>
+                </span>
+              )}
             </div>
 
-            {/* Actions: Download + Share */}
+            {/* Actions: Mark Completed + Download + Share */}
             <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => toggleLessonCompleted(lesson.id)}
+                title={progress?.completed ? "إلغاء علامة تم الاستماع" : "تحديد الدرس كمكتمل"}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg transition-colors cursor-pointer ${
+                  progress?.completed
+                    ? "bg-[#EBF4EE] text-[#2E5741] font-semibold"
+                    : "text-[#6E4E65] hover:text-[#2E5741] hover:bg-[#EBF4EE]/60"
+                }`}
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>{progress?.completed ? "مكتمل" : "تم الاستماع"}</span>
+              </button>
+
               {lesson.audioUrl && (
                 <a
                   href={lesson.audioUrl}

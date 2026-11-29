@@ -9,14 +9,16 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
   Clock,
   CloudUpload,
-  CornerDownLeft,
   Database,
   DownloadCloud,
   Edit3,
   ExternalLink,
   Folder,
+  FolderOpen,
   FolderPlus,
   Headphones,
   HelpCircle,
@@ -30,6 +32,7 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Search,
   Settings,
   Shield,
   ShieldCheck,
@@ -152,6 +155,25 @@ export function AdminDashboardClient({
   const [seriesAccent, setSeriesAccent] = useState<Series["coverAccent"]>("emerald");
   const [seriesSortOrder, setSeriesSortOrder] = useState("0");
   const [savingSeries, setSavingSeries] = useState(false);
+  const [expandedSeriesIds, setExpandedSeriesIds] = useState<Set<string>>(() => new Set());
+  const [treeSearch, setTreeSearch] = useState("");
+
+  const toggleExpandSeries = (id: string) => {
+    setExpandedSeriesIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const expandAllSeries = () => {
+    setExpandedSeriesIds(new Set(data.series.map((s) => s.id)));
+  };
+
+  const collapseAllSeries = () => {
+    setExpandedSeriesIds(new Set());
+  };
 
   // Hierarchical flattened list of series for tree UI and dropdowns
   const flattenedSeries = useMemo(() => flattenSeriesTree(data.series), [data.series]);
@@ -1498,110 +1520,256 @@ export function AdminDashboardClient({
               </button>
             </form>
 
-            <div className="lg:col-span-7 rounded-2xl border border-[#EBC6DD] bg-white p-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div className="lg:col-span-7 rounded-2xl border border-[#EBC6DD] bg-white p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div>
                   <h2 className="font-serif-arabic text-xl font-bold text-[#2D1626]">
-                    هيكل القوائم والسلاسل ({data.series.length})
+                    شجرة القوائم والسور والدروس ({data.series.length} قائمة • {data.lessons.length} درس)
                   </h2>
                   <p className="text-xs text-[#6E4E65] mt-0.5">
-                    اضغط على «+ فرعي» بجانب أي قائمة لإنشاء قائمة فرعية داخلها مباشرة.
+                    اضغط على أي قائمة أو سورة لفتح ما بداخلها من قوائم فرعية ودروس مباشرة.
                   </p>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={expandAllSeries}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#EBC6DD] bg-[#FAF3F6] hover:bg-[#EBC6DD]/40 text-[#8E3A7A] text-xs font-semibold cursor-pointer"
+                  >
+                    توسيع الكل
+                  </button>
+                  <button
+                    type="button"
+                    onClick={collapseAllSeries}
+                    className="px-2.5 py-1.5 rounded-lg border border-[#EAD5E1] bg-white hover:bg-[#FAF3F6] text-[#5C3D55] text-xs font-semibold cursor-pointer"
+                  >
+                    طيّ الكل
+                  </button>
                 </div>
               </div>
 
-              {flattenedSeries.length === 0 ? (
+              {/* Quick Tree Search */}
+              <div className="relative mb-4">
+                <Search className="w-4 h-4 text-[#8E3A7A] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={treeSearch}
+                  onChange={(e) => setTreeSearch(e.target.value)}
+                  placeholder="ابحث داخل الشجرة عن سورة، قائمة، أو درس..."
+                  className="w-full pr-9 pl-9 py-2 rounded-xl border border-[#EBC6DD] bg-[#FAF3F6]/50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:border-[#8E3A7A]"
+                />
+                {treeSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setTreeSearch("")}
+                    className="absolute left-2.5 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-[#EBC6DD]/40 text-[#8E3A7A] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {data.series.length === 0 ? (
                 <p className="text-sm text-[#6E4E65] py-10 text-center">
                   لا توجد قوائم بعد. أنشئ أول قائمة من النموذج المجاور.
                 </p>
               ) : (
-                <div className="space-y-2.5">
-                  {flattenedSeries.map(({ series: s, depth }) => {
-                    const directLessons = data.lessons.filter((l) => l.seriesId === s.id).length;
-                    const subFoldersCount = data.series.filter((c) => (c.parentId || null) === s.id).length;
+                (() => {
+                  const q = treeSearch.trim().toLowerCase();
+                  const seriesById = new Map(data.series.map((s) => [s.id, s]));
+                  const rootSeries = data.series
+                    .filter((s) => !s.parentId || !seriesById.has(s.parentId))
+                    .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title, "ar"));
+
+                  const matchesNodeOrDescendant = (s: Series): boolean => {
+                    if (!q) return true;
+                    if (s.title.toLowerCase().includes(q) || s.category.toLowerCase().includes(q)) {
+                      return true;
+                    }
+                    const directLes = data.lessons.filter((l) => l.seriesId === s.id);
+                    if (directLes.some((l) => l.title.toLowerCase().includes(q))) return true;
+                    const children = data.series.filter((c) => (c.parentId || null) === s.id);
+                    return children.some(matchesNodeOrDescendant);
+                  };
+
+                  const renderTreeNode = (s: Series, depth: number): React.ReactNode => {
+                    if (!matchesNodeOrDescendant(s)) return null;
+                    const childFolders = data.series
+                      .filter((c) => (c.parentId || null) === s.id)
+                      .sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title, "ar"));
+                    const directLessons = data.lessons.filter((l) => l.seriesId === s.id);
+                    const visibleLessons = q
+                      ? directLessons.filter(
+                          (l) =>
+                            l.title.toLowerCase().includes(q) ||
+                            s.title.toLowerCase().includes(q)
+                        )
+                      : directLessons;
+                    const hasContent = childFolders.length > 0 || directLessons.length > 0;
+                    const isExpanded = Boolean(q) || expandedSeriesIds.has(s.id);
 
                     return (
-                      <div
-                        key={s.id}
-                        style={{ marginRight: `${Math.min(depth, 4) * 24}px` }}
-                        className={`rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 transition-colors ${
-                          depth === 0
-                            ? "border-[#EBC6DD] bg-white"
-                            : "border-[#C8DFCF] bg-[#F8FBF9]"
-                        }`}
-                      >
-                        <div className="min-w-0 flex items-start gap-2.5">
-                          <div
-                            className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                              depth === 0
-                                ? "bg-[#FAF3F6] text-[#8E3A7A]"
-                                : "bg-[#EBF4EE] text-[#2E5741]"
+                      <div key={s.id} className="select-none">
+                        <div
+                          className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 transition-colors ${
+                            depth === 0
+                              ? "border-[#EBC6DD] bg-[#FCF7FA] hover:border-[#8E3A7A]/60"
+                              : depth === 1
+                              ? "border-[#C8DFCF] bg-[#F7FBF8] hover:border-[#3D6B52]/60"
+                              : "border-[#EAD5E1] bg-white hover:border-[#B8559B]/60"
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => hasContent && toggleExpandSeries(s.id)}
+                            className={`min-w-0 flex-1 flex items-center gap-2 text-right ${
+                              hasContent ? "cursor-pointer" : "cursor-default"
                             }`}
                           >
-                            {depth === 0 ? (
-                              <Folder className="w-4 h-4" />
-                            ) : (
-                              <CornerDownLeft className="w-4 h-4" />
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-1.5 text-[11px] mb-1">
-                              <span
-                                className={`px-2 py-0.5 rounded-full font-medium ${
-                                  depth === 0
-                                    ? "bg-[#EBC6DD]/40 text-[#8E3A7A]"
-                                    : "bg-[#EBF4EE] text-[#2E5741]"
-                                }`}
-                              >
-                                {depth === 0 ? "قائمة رئيسية" : `قائمة فرعية (مستوى ${depth + 1})`}
-                              </span>
-                              <span className="px-2 py-0.5 rounded-full bg-[#FAF3F6] text-[#5C3D55] border border-[#EAD5E1]">
-                                {s.category}
-                              </span>
-                              <span className="text-[#6E4E65]">{directLessons} دروس</span>
-                              {subFoldersCount > 0 && (
-                                <span className="text-[#2E5741] font-semibold">
-                                  • {subFoldersCount} قوائم فرعية
-                                </span>
+                            <span
+                              className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                hasContent
+                                  ? "bg-white border border-[#EAD5E1] text-[#8E3A7A]"
+                                  : "text-transparent"
+                              }`}
+                            >
+                              {hasContent ? (
+                                isExpanded ? (
+                                  <ChevronDown className="w-3.5 h-3.5" />
+                                ) : (
+                                  <ChevronLeft className="w-3.5 h-3.5" />
+                                )
+                              ) : null}
+                            </span>
+
+                            <span
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                                depth === 0
+                                  ? "bg-[#8E3A7A]/10 text-[#8E3A7A]"
+                                  : "bg-[#EBF4EE] text-[#2E5741]"
+                              }`}
+                            >
+                              {isExpanded && hasContent ? (
+                                <FolderOpen className="w-4 h-4" />
+                              ) : (
+                                <Folder className="w-4 h-4" />
                               )}
+                            </span>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-sm text-[#2D1626] truncate">
+                                {s.title}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] text-[#6E4E65]">
+                                {childFolders.length > 0 && (
+                                  <span className="text-[#2E5741] font-semibold">
+                                    {childFolders.length} فرعي
+                                  </span>
+                                )}
+                                {childFolders.length > 0 && directLessons.length > 0 && <span>•</span>}
+                                <span>{directLessons.length} درس</span>
+                              </div>
                             </div>
-                            <p className="font-bold text-sm sm:text-base text-[#2D1626] truncate">
-                              {s.title}
-                            </p>
+                          </button>
+
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => startCreateSubSeries(s)}
+                              title="إضافة قائمة فرعية داخلها"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[#EBF4EE] hover:bg-[#D9EBDF] text-[#2E5741] text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <FolderPlus className="w-3.5 h-3.5" />
+                              <span className="hidden sm:inline">+ فرعي</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => startEditSeries(s)}
+                              title="تعديل القائمة"
+                              className="p-1.5 rounded-lg text-[#6E4E65] hover:bg-white cursor-pointer"
+                            >
+                              <Edit3 className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteSeries(s.id)}
+                              title="حذف القائمة"
+                              className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => startCreateSubSeries(s)}
-                            title="إضافة قائمة فرعية داخلها"
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#EBF4EE] hover:bg-[#D9EBDF] text-[#2E5741] text-xs font-semibold transition-colors cursor-pointer"
-                          >
-                            <FolderPlus className="w-3.5 h-3.5" />
-                            <span>+ فرعي</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => startEditSeries(s)}
-                            title="تعديل"
-                            className="p-2 rounded-lg text-[#6E4E65] hover:bg-[#FAF3F6] cursor-pointer"
-                          >
-                            <Edit3 className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteSeries(s.id)}
-                            title="حذف"
-                            className="p-2 rounded-lg text-red-600 hover:bg-red-50 cursor-pointer"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
+                        {/* Expanded Children (Nested Folders + Direct Lessons) */}
+                        {isExpanded && hasContent && (
+                          <div className="mr-4 pr-3 mt-1.5 border-r-2 border-[#EBC6DD]/80 space-y-1.5">
+                            {childFolders.map((child) => renderTreeNode(child, depth + 1))}
+
+                            {visibleLessons.map((lesson) => (
+                              <div
+                                key={lesson.id}
+                                className="rounded-lg border border-[#F0E2EA] bg-white hover:border-[#8E3A7A]/50 px-3 py-2 flex items-center justify-between gap-2 transition-colors"
+                              >
+                                <div className="min-w-0 flex items-center gap-2 flex-1">
+                                  <Headphones className="w-3.5 h-3.5 text-[#B8559B] shrink-0" />
+                                  <span className="text-xs font-semibold text-[#2D1626] truncate">
+                                    {lesson.title}
+                                  </span>
+                                  {lesson.mindMapImages && lesson.mindMapImages.length > 0 && (
+                                    <span className="shrink-0 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-[#EBF4EE] text-[#2E5741] text-[10px] font-semibold">
+                                      <ImageIcon className="w-2.5 h-2.5" />
+                                      {lesson.mindMapImages.length}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <div className="flex items-center gap-0.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() => playLesson(lesson, directLessons)}
+                                    title="تشغيل الدرس"
+                                    className="p-1.5 rounded-md text-[#8E3A7A] hover:bg-[#FAF3F6] cursor-pointer"
+                                  >
+                                    <Play className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => startEditLesson(lesson)}
+                                    title="تعديل الدرس (أو إضافة خريطة ذهنية)"
+                                    className="p-1.5 rounded-md text-[#5C3D55] hover:bg-[#FAF3F6] cursor-pointer"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteLesson(lesson.id)}
+                                    title="حذف الدرس"
+                                    className="p-1.5 rounded-md text-red-600 hover:bg-red-50 cursor-pointer"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     );
-                  })}
-                </div>
+                  };
+
+                  const renderedRoots = rootSeries.map((r) => renderTreeNode(r, 0)).filter(Boolean);
+                  return renderedRoots.length === 0 ? (
+                    <p className="text-sm text-[#6E4E65] py-8 text-center">
+                      لا توجد نتائج مطابقة للبحث «{treeSearch}».
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-[68vh] overflow-y-auto pl-1">
+                      {renderedRoots}
+                    </div>
+                  );
+                })()
               )}
             </div>
           </div>

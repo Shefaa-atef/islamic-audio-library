@@ -128,8 +128,8 @@ export function AudioPlayerBar() {
             </div>
           </div>
 
-          {/* Center Playback Controls */}
-          <div className="flex items-center gap-1 sm:gap-2">
+          {/* Center Playback Controls (Standard LTR media layout: Left = Prev/-15s, Right = +15s/Next) */}
+          <div dir="ltr" className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={playPrevious}
@@ -137,7 +137,7 @@ export function AudioPlayerBar() {
               title="الدرس السابق"
               className="p-2 rounded-xl text-[#2B1626] hover:bg-[#FAF3F6] disabled:opacity-30 transition-colors cursor-pointer"
             >
-              <SkipForward className="w-4 h-4 text-[#8E3A7A]" />
+              <SkipBack className="w-4 h-4 text-[#8E3A7A]" />
             </button>
 
             <button
@@ -146,8 +146,8 @@ export function AudioPlayerBar() {
               title="تراجع 15 ثانية"
               className="p-2 rounded-xl text-[#2B1626] hover:bg-[#FAF3F6] transition-colors flex items-center gap-0.5 text-[11px] cursor-pointer"
             >
-              <RotateCw className="w-4 h-4 text-[#8E3A7A]" />
-              <span className="hidden sm:inline font-mono text-xs text-[#6E4E65]">15</span>
+              <RotateCcw className="w-4 h-4 text-[#8E3A7A]" />
+              <span className="hidden sm:inline font-mono text-xs text-[#6E4E65]">-15</span>
             </button>
 
             {/* Play/Pause main button */}
@@ -162,7 +162,7 @@ export function AudioPlayerBar() {
               ) : isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
               ) : (
-                <Play className="w-5 h-5 fill-current mr-[-2px]" />
+                <Play className="w-5 h-5 fill-current ml-0.5" />
               )}
             </button>
 
@@ -172,8 +172,8 @@ export function AudioPlayerBar() {
               title="تقديم 15 ثانية"
               className="p-2 rounded-xl text-[#2B1626] hover:bg-[#FAF3F6] transition-colors flex items-center gap-0.5 text-[11px] cursor-pointer"
             >
-              <RotateCcw className="w-4 h-4 text-[#8E3A7A]" />
-              <span className="hidden sm:inline font-mono text-xs text-[#6E4E65]">15</span>
+              <span className="hidden sm:inline font-mono text-xs text-[#6E4E65]">+15</span>
+              <RotateCw className="w-4 h-4 text-[#8E3A7A]" />
             </button>
 
             <button
@@ -183,7 +183,7 @@ export function AudioPlayerBar() {
               title="الدرس التالي"
               className="p-2 rounded-xl text-[#2B1626] hover:bg-[#FAF3F6] disabled:opacity-30 transition-colors cursor-pointer"
             >
-              <SkipBack className="w-4 h-4 text-[#8E3A7A]" />
+              <SkipForward className="w-4 h-4 text-[#8E3A7A]" />
             </button>
           </div>
 

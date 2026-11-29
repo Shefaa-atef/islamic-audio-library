@@ -12,6 +12,39 @@ import {
 import { LogoAnzalahu } from "./LogoAnzalahu";
 import { NotificationBell } from "./NotificationBell";
 
+export const MAIN_NAV_ITEMS = [
+  { href: "/", label: "الرئيسية", icon: null as "book" | "headphones" | null },
+  { href: "/#series", label: "السلاسل العلمية", icon: "book" as "book" | "headphones" | null },
+  { href: "/#lessons", label: "الدروس والمحاضرات", icon: "headphones" as "book" | "headphones" | null },
+];
+
+export function renderNavIcon(icon: "book" | "headphones" | null, sizeClass = "w-4 h-4") {
+  if (icon === "book") return <BookOpen className={`${sizeClass} text-[#3D6B52]`} />;
+  if (icon === "headphones") return <Headphones className={`${sizeClass} text-[#B8559B]`} />;
+  return null;
+}
+
+export function handleSmartNavScroll(e: React.MouseEvent, href: string) {
+  if (typeof window === "undefined") return;
+  if (window.location.pathname !== "/") return;
+  if (href === "/") {
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+  if (href.startsWith("/#")) {
+    const targetId = href.slice(2);
+    const el = document.getElementById(targetId);
+    if (el) {
+      e.preventDefault();
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 120;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+      window.history.replaceState(null, "", href);
+    }
+  }
+}
+
 interface NavbarProps {
   siteName: string;
 }
@@ -57,26 +90,17 @@ export function Navbar({ siteName }: NavbarProps) {
 
         {/* Desktop Navigation Links */}
         <nav className="hidden md:flex items-center gap-1.5 lg:gap-2 text-sm">
-          <Link
-            href="/#hero"
-            className="px-3.5 py-2 rounded-xl text-[#2B1626] font-medium hover:text-[#8E3A7A] hover:bg-[#EBC6DD]/40 transition-colors"
-          >
-            الرئيسية
-          </Link>
-          <Link
-            href="/#series"
-            className="px-3.5 py-2 rounded-xl text-[#2B1626] font-medium hover:text-[#8E3A7A] hover:bg-[#EBC6DD]/40 transition-colors flex items-center gap-1.5"
-          >
-            <BookOpen className="w-4 h-4 text-[#3D6B52]" />
-            <span>السلاسل العلمية</span>
-          </Link>
-          <Link
-            href="/#lessons"
-            className="px-3.5 py-2 rounded-xl text-[#2B1626] font-medium hover:text-[#8E3A7A] hover:bg-[#EBC6DD]/40 transition-colors flex items-center gap-1.5"
-          >
-            <Headphones className="w-4 h-4 text-[#B8559B]" />
-            <span>الدروس والمحاضرات</span>
-          </Link>
+          {MAIN_NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={(e) => handleSmartNavScroll(e, item.href)}
+              className="px-3.5 py-2 rounded-xl text-[#2B1626] font-medium hover:text-[#8E3A7A] hover:bg-[#EBC6DD]/40 transition-colors flex items-center gap-1.5"
+            >
+              {renderNavIcon(item.icon, "w-4 h-4")}
+              <span>{item.label}</span>
+            </Link>
+          ))}
 
           <div className="mr-1.5">
             <NotificationBell />
@@ -101,29 +125,20 @@ export function Navbar({ siteName }: NavbarProps) {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-[#EAD5E1] bg-[#FAF3F6] px-4 pt-3 pb-6 shadow-lg animate-in fade-in slide-in-from-top-2 duration-150">
           <nav className="flex flex-col gap-2">
-            <Link
-              href="/#hero"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-xl font-medium text-[#2B1626] hover:bg-[#EBC6DD]/40 hover:text-[#8E3A7A]"
-            >
-              الرئيسية
-            </Link>
-            <Link
-              href="/#series"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-xl font-medium text-[#2B1626] hover:bg-[#EBC6DD]/40 hover:text-[#8E3A7A] flex items-center gap-2"
-            >
-              <BookOpen className="w-4 h-4 text-[#3D6B52]" />
-              <span>السلاسل العلمية</span>
-            </Link>
-            <Link
-              href="/#lessons"
-              onClick={() => setMobileMenuOpen(false)}
-              className="px-4 py-2.5 rounded-xl font-medium text-[#2B1626] hover:bg-[#EBC6DD]/40 hover:text-[#8E3A7A] flex items-center gap-2"
-            >
-              <Headphones className="w-4 h-4 text-[#B8559B]" />
-              <span>الدروس والمحاضرات</span>
-            </Link>
+            {MAIN_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={(e) => {
+                  setMobileMenuOpen(false);
+                  handleSmartNavScroll(e, item.href);
+                }}
+                className="px-4 py-2.5 rounded-xl font-medium text-[#2B1626] hover:bg-[#EBC6DD]/40 hover:text-[#8E3A7A] flex items-center gap-2"
+              >
+                {renderNavIcon(item.icon, "w-4 h-4")}
+                <span>{item.label}</span>
+              </Link>
+            ))}
           </nav>
         </div>
       )}

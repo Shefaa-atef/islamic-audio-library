@@ -5,7 +5,7 @@
     "sheikhName": "الأستاذة فاطمة حجازي",
     "sheikhTitle": "الدروس العلمية والشروحات المنهجية والمحاضرات الصوتية",
     "bio": "منصة علمية ودعوية مباركة تعنى بنشر دروس تفسير القرآن الكريم، العقيدة، الفقه، الرقائق والتزكية، والتربية الإيمانية للأستاذة فاطمة حجازي، للاستماع المباشر والتحميل المجاني لوجه الله تعالى.",
-    "telegramUrl": "https://t.me/",
+    "telegramUrl": "https://t.me/joinchat/Ugm9ogOHox5AO4Tw",
     "youtubeUrl": "",
     "whatsappUrl": ""
   },
@@ -19,7 +19,7 @@
       "description": "",
       "status": "ongoing",
       "coverAccent": "emerald",
-      "sortOrder": 1,
+      "sortOrder": 0,
       "createdAt": "2026-11-23T06:35:57.999Z"
     },
     {
@@ -669,9 +669,55 @@
       "coverAccent": "emerald",
       "sortOrder": 1,
       "createdAt": "2026-11-23T08:27:30.920Z"
+    },
+    {
+      "id": "ser-a50ac9a591",
+      "title": "فحص الموقع",
+      "slug": "فحص-الموقع-a591",
+      "parentId": null,
+      "category": "الرقائق والتزكية",
+      "description": "هذه القائمة لفحص الموقع",
+      "status": "ongoing",
+      "coverAccent": "emerald",
+      "sortOrder": 1,
+      "createdAt": "2026-11-29T06:35:55.056Z"
+    },
+    {
+      "id": "ser-c0a40babbe",
+      "title": "فحص القائمة الداخلية",
+      "slug": "فحص-القائمة-الداخلية-abbe",
+      "parentId": "ser-a50ac9a591",
+      "category": "الرقائق والتزكية",
+      "description": "",
+      "status": "ongoing",
+      "coverAccent": "emerald",
+      "sortOrder": 0,
+      "createdAt": "2026-11-29T06:36:26.336Z"
     }
   ],
   "lessons": [
+    {
+      "id": "les-f88bdacca2",
+      "title": "Albumaty.Com hmzh nmrh ya rwh",
+      "seriesId": "ser-c0a40babbe",
+      "episodeNumber": null,
+      "category": "الدروس والمحاضرات",
+      "description": "",
+      "notes": "",
+      "audioUrl": "/uploads/1795934273764-Albumaty.Com_hmzh_nmrh_ya_rwh.mp3",
+      "archiveIdentifier": "",
+      "durationSeconds": 193,
+      "publishedAt": "2026-11-29",
+      "playsCount": 2,
+      "isFeatured": false,
+      "mindMapImages": [
+        {
+          "url": "/uploads/mindmaps/1795934289115-IMG_7466.jpg",
+          "title": ""
+        }
+      ],
+      "createdAt": "2026-11-29T06:38:12.718Z"
+    },
     {
       "id": "les-2689361155",
       "title": "قصة بقرة بني إسرائيل",
@@ -684,7 +730,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 2,
+      "playsCount": 3,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z",
       "mindMapImages": [
@@ -710,7 +756,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -726,7 +772,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 2,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -742,7 +788,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -758,7 +804,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -774,7 +820,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -790,7 +836,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -806,7 +852,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -822,7 +868,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -838,7 +884,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -854,7 +900,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -870,7 +916,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1350,7 +1396,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1366,7 +1412,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1382,7 +1428,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1430,7 +1476,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1478,7 +1524,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -1990,7 +2036,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -2902,7 +2948,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -5622,7 +5668,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },
@@ -5638,7 +5684,7 @@
       "archiveIdentifier": "",
       "durationSeconds": 0,
       "publishedAt": "2026-11-23",
-      "playsCount": 0,
+      "playsCount": 1,
       "isFeatured": false,
       "createdAt": "2026-11-23T07:38:09.774Z"
     },

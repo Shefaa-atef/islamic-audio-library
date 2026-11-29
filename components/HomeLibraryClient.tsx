@@ -11,23 +11,24 @@ import {
   Layers,
   Play,
   Search,
-  Sparkles,
   ArrowLeft,
-  CheckCircle2,
   FolderOpen,
   X,
 } from "lucide-react";
 import type { DatabasePayload, Series } from "@/lib/types";
 import { useAudioPlayer } from "./AudioPlayerContext";
 import { LessonRow } from "./LessonRow";
+import { SeriesProgressOrb } from "./SeriesProgressOrb";
 import { formatTotalDurationArabic } from "@/lib/format";
 import { arabicMatchesFields } from "@/lib/arabic";
 import {
+  getDescendantSeriesIds,
   getDirectChildSeries,
   getRecursiveSeriesStats,
   getSeriesPathLabel,
 } from "@/lib/seriesTree";
 import { LogoAnzalahu } from "./LogoAnzalahu";
+import { handleSmartNavScroll } from "./Navbar";
 
 const ACCENT_STYLES: Record<string, { bar: string; badge: string; iconBg: string }> = {
   purple: {
@@ -78,7 +79,14 @@ const ACCENT_STYLES: Record<string, { bar: string; badge: string; iconBg: string
 };
 
 export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
-  const { playLesson } = useAudioPlayer();
+  const { playLesson, progressMap } = useAudioPlayer();
+
+  const getCompletedForSeries = (seriesId: string) => {
+    const ids = getDescendantSeriesIds(data.series, seriesId);
+    return data.lessons.filter(
+      (l) => l.seriesId && ids.has(l.seriesId) && progressMap[l.id]?.completed
+    ).length;
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [lessonTab, setLessonTab] = useState<"all" | "single">("all");
   const [lessonsPage, setLessonsPage] = useState(1);
@@ -118,9 +126,10 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
   }, [data.series, searchQuery, seriesMap]);
 
   const filteredLessons = useMemo(() => {
-    return data.lessons.filter((l) => {
+    const isSearching = Boolean(searchQuery.trim());
+    const matched = data.lessons.filter((l) => {
       if (lessonTab === "single" && l.seriesId !== null) return false;
-      if (!searchQuery.trim()) return true;
+      if (!isSearching) return true;
 
       const seriesPath = l.seriesId ? getSeriesPathLabel(data.series, l.seriesId) : "";
       return arabicMatchesFields(
@@ -128,6 +137,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
         searchQuery
       );
     });
+    return isSearching ? matched : matched.slice(0, 15);
   }, [data.lessons, data.series, lessonTab, searchQuery]);
 
   // Instant search results right beneath the search box (ignores lessonTab/category filter so user always finds what they type)
@@ -164,18 +174,20 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
     setLessonsPage(clamped);
     const el = document.getElementById("lessons");
     if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const headerHeight = document.querySelector("header")?.getBoundingClientRect().height || 120;
+      const top = el.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
     }
   };
 
   return (
-    <main className="flex-1 pb-20">
+    <main className="flex-1 pb-8">
       {/* ================================================================= */}
       {/* 1. HERO SECTION – الواجهة الافتتاحية الموحدة والهادئة               */}
       {/* ================================================================= */}
       <section
         id="hero"
-        className="relative overflow-hidden bg-gradient-to-b from-[#FAF3F6] via-[#FFFFFF] to-[#F6FAF7] border-b border-[#EAD5E1]/80"
+        className="relative overflow-hidden bg-gradient-to-b from-[#FAF3F6] via-[#FFFFFF] to-[#F6FAF7] border-b border-[#EAD5E1]/80 scroll-mt-36"
       >
         {/* Ambient soft botanical & rose atmospheric glow */}
         <div
@@ -192,15 +204,27 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
         />
 
         <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-10 sm:pt-11 sm:pb-12 relative z-10">
-          {/* Two-Column RTL Hero: Official Transparent Emblem on Right + Larger Clear Quote on Left */}
+          {/* Two-Column RTL Hero: Official Transparent Emblem + Verse on Right, Quote on Left */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Right Column: Official Large Transparent Logo */}
-            <div className="lg:col-span-4 flex items-center justify-center">
+            {/* Right Column: Official Large Transparent Logo + Quranic Motto */}
+            <div className="lg:col-span-5 flex flex-col items-center text-center">
               <LogoAnzalahu variant="heroEmblem" />
+
+              <div className="mt-4 max-w-md space-y-2">
+                <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#8E3A7A] leading-relaxed">
+                  «لَّـٰكِنِ ٱللَّهُ يَشْهَدُ بِمَآ أَنزَلَ إِلَيْكَ ۖ أَنزَلَهُۥ بِعِلْمِهِۦ»
+                </div>
+
+                <div>
+                  <span className="inline-flex items-center text-[11px] font-semibold text-[#2E5741] bg-[#EBF4EE] border border-[#C8DFCF] px-3 py-0.5 rounded-full">
+                    سورة النساء: 166
+                  </span>
+                </div>
+              </div>
             </div>
 
             {/* Left Column: Clear, Larger Poetic Quote & Signature */}
-            <div className="lg:col-span-8 text-center lg:text-right">
+            <div className="lg:col-span-7 text-center lg:text-right">
               <h1 className="font-serif-arabic text-2xl sm:text-[1.7rem] lg:text-[1.95rem] font-bold text-[#2B1626] leading-[2] tracking-normal">
                 «ما طابت الحياةُ إلا بالعيش{" "}
                 <span className="text-[#8E3A7A]">في رحابِ القرآن</span>، ولا
@@ -212,15 +236,10 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                 وعملاً، ليبقى أثرُها في القلبِ حيّاً لا يزول»
               </h1>
 
-              {/* Single Signature Line */}
-              <div className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-2.5 gap-y-1 text-xs sm:text-sm text-[#6E4E65]">
-                <span className="font-serif-arabic text-lg sm:text-xl font-bold text-[#8E3A7A]">
-                  الأستاذة فاطمة حجازي
-                </span>
-                <span className="text-[#D68FBF]">•</span>
-                <span className="font-medium text-[#2E5741]">
-                  {data.settings.sheikhTitle ||
-                    "الدروس العلمية والشروحات المنهجية"}
+              {/* Subtle Left-Aligned Author Signature */}
+              <div className="mt-4 flex items-center justify-center lg:justify-end">
+                <span className="font-serif-arabic italic text-sm sm:text-base font-bold text-[#8E3A7A]">
+                  — الأستاذة فاطمة حجازي
                 </span>
               </div>
             </div>
@@ -240,7 +259,8 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
             )}
 
             <a
-              href="#series"
+              href="/#series"
+              onClick={(e) => handleSmartNavScroll(e, "/#series")}
               className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-white border border-[#C8DFCF] hover:border-[#3D6B52] text-[#2E5741] hover:bg-[#EBF4EE]/70 text-sm sm:text-base font-semibold transition-all shadow-xs"
             >
               <BookOpen className="w-4 h-4 text-[#3D6B52]" />
@@ -418,10 +438,10 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                 </div>
               )}
 
-              {/* Compact, Balanced 3-Stat Strip */}
-              <div className="mt-4 pt-4 border-t border-[#FAF3F6] grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {/* Compact, Balanced 2-Stat Strip */}
+              <div className="mt-4 pt-4 border-t border-[#FAF3F6] grid grid-cols-2 gap-3">
                 {/* Stat 1 */}
-                <div className="flex items-center gap-3 px-3 py-2 rounded-2xl bg-[#FAF3F6]/60">
+                <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-[#FAF3F6]/60">
                   <div className="w-10 h-10 rounded-xl bg-white border border-[#EBC6DD] text-[#8E3A7A] flex items-center justify-center shrink-0 shadow-2xs">
                     <Layers className="w-4 h-4" />
                   </div>
@@ -436,7 +456,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                 </div>
 
                 {/* Stat 2 */}
-                <div className="flex items-center gap-3 px-3 py-2 rounded-2xl bg-[#EBF4EE]/55">
+                <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-2xl bg-[#EBF4EE]/55">
                   <div className="w-10 h-10 rounded-xl bg-white border border-[#C8DFCF] text-[#3D6B52] flex items-center justify-center shrink-0 shadow-2xs">
                     <Headphones className="w-4 h-4" />
                   </div>
@@ -449,27 +469,6 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                     </div>
                   </div>
                 </div>
-
-                {/* Stat 3 */}
-                <div className="flex items-center gap-3 px-3 py-2 rounded-2xl bg-[#FAF3F6]/60">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#EBC6DD] text-[#B8559B] flex items-center justify-center shrink-0 shadow-2xs">
-                    {totalDurationSeconds > 0 ? (
-                      <Clock className="w-4 h-4" />
-                    ) : (
-                      <Sparkles className="w-4 h-4" />
-                    )}
-                  </div>
-                  <div>
-                    <div className="font-serif-arabic text-base sm:text-lg font-bold text-[#8E3A7A] leading-none">
-                      {totalDurationSeconds > 0
-                        ? formatTotalDurationArabic(totalDurationSeconds)
-                        : "مجاني بالكامل"}
-                    </div>
-                    <div className="text-[11px] text-[#5C3D55] font-medium mt-1">
-                      {totalDurationSeconds > 0 ? "محتوى صوتي" : "استماع وتحميل مباشر"}
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
           </div>
@@ -479,7 +478,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
       {/* ================================================================= */}
       {/* 2. FEATURED SERIES – السلاسل العلمية والمنهجية                     */}
       {/* ================================================================= */}
-      <section id="series" className="max-w-6xl mx-auto px-4 mt-12 sm:mt-14 scroll-mt-24">
+      <section id="series" className="max-w-6xl mx-auto px-4 mt-12 sm:mt-14 scroll-mt-36">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-7 pb-4 border-b border-[#EAD5E1]">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] flex items-center justify-center shrink-0">
@@ -546,7 +545,14 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                       </div>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 flex flex-col sm:flex-row items-center gap-4">
+                      {recStats.totalLessonsCount > 0 && (
+                        <SeriesProgressOrb
+                          completedCount={getCompletedForSeries(featured.id)}
+                          totalCount={recStats.totalLessonsCount}
+                          variant="hero"
+                        />
+                      )}
                       <Link
                         href={`/series/${featured.id}`}
                         className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#2E5741] hover:bg-[#234432] text-white text-sm sm:text-base font-bold shadow-[0_6px_20px_rgba(46,87,65,0.22)] transition-all hover:-translate-y-0.5"
@@ -584,6 +590,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {quickSurahs.map((child) => {
                         const childStats = getRecursiveSeriesStats(data.series, data.lessons, child.id);
+                        const childCompleted = getCompletedForSeries(child.id);
                         return (
                           <Link
                             key={child.id}
@@ -591,9 +598,11 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                             className="group rounded-2xl border border-[#EAD5E1] bg-white p-4 sm:p-5 hover:border-[#3D6B52] hover:shadow-[0_8px_24px_rgba(61,107,82,0.09)] transition-all flex items-center justify-between gap-3"
                           >
                             <div className="flex items-center gap-3.5 min-w-0">
-                              <div className="w-10 h-10 rounded-xl bg-[#EBF4EE] border border-[#C8DFCF] text-[#2E5741] flex items-center justify-center shrink-0 group-hover:bg-[#2E5741] group-hover:text-white transition-colors">
-                                <BookOpen className="w-4 h-4" />
-                              </div>
+                              <SeriesProgressOrb
+                                completedCount={childCompleted}
+                                totalCount={childStats.totalLessonsCount}
+                                variant="compact"
+                              />
                               <div className="min-w-0">
                                 <div className="font-serif-arabic text-lg font-bold text-[#2B1626] group-hover:text-[#8E3A7A] transition-colors truncate">
                                   {child.title}
@@ -601,9 +610,9 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                                 <div className="text-xs text-[#5C3D55] mt-0.5">
                                   {childStats.totalLessonsCount}{" "}
                                   {childStats.totalLessonsCount === 1 ? "درس" : "دروس"}
-                                  {childStats.directChildrenCount > 0 && (
-                                    <span className="text-[#2E5741] font-medium">
-                                      {" "}• {childStats.directChildrenCount} فرعي
+                                  {childCompleted > 0 && (
+                                    <span className="text-[#2E5741] font-semibold">
+                                      {" "}• أتممت {childCompleted}
                                     </span>
                                   )}
                                 </div>
@@ -754,7 +763,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
       {/* ================================================================= */}
       {/* 4. LATEST LESSONS – الدروس والمحاضرات الصوتية                      */}
       {/* ================================================================= */}
-      <section id="lessons" className="max-w-6xl mx-auto px-4 mt-14 sm:mt-16 scroll-mt-24">
+      <section id="lessons" className="max-w-6xl mx-auto px-4 mt-14 sm:mt-16 scroll-mt-36">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-4 border-b border-[#EAD5E1]">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-2xl bg-[#FAF3F6] border border-[#EBC6DD] text-[#8E3A7A] flex items-center justify-center shrink-0">
@@ -765,7 +774,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                 أحدث الدروس والمحاضرات الصوتية
               </h2>
               <p className="text-xs sm:text-sm text-[#5C3D55] mt-0.5">
-                استمع مباشرة بنقاء صوتي عالي، أو حمّل الملفات بصيغة MP3 مجاناً
+                استمع مباشرة بنقاء صوتي عالي، أو حمّل الملفات بصيغة MP3
               </p>
             </div>
           </div>
@@ -810,6 +819,7 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
                   lesson={lesson}
                   series={lesson.seriesId ? seriesMap.get(lesson.seriesId) : null}
                   queue={filteredLessons}
+                  showDate
                 />
               ))}
             </div>
@@ -855,71 +865,6 @@ export function HomeLibraryClient({ data }: { data: DatabasePayload }) {
             )}
           </>
         )}
-      </section>
-
-      {/* ================================================================= */}
-      {/* 5. ABOUT & PLATFORM IDENTITY – نبذة عن الأستاذة وشعار المنصة       */}
-      {/* ================================================================= */}
-      <section
-        id="about"
-        className="max-w-6xl mx-auto px-4 mt-20 sm:mt-24 pt-10 border-t border-[#EAD5E1]"
-      >
-        <div className="rounded-3xl bg-gradient-to-br from-white via-[#FAF3F6]/70 to-[#EBF4EE]/55 border border-[#EAD5E1] p-7 sm:p-11 shadow-[0_10px_36px_rgba(142,58,122,0.05)] relative overflow-hidden">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            {/* Bio & Mission Column */}
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#EBF4EE] border border-[#C8DFCF] text-xs font-semibold text-[#2E5741] mb-4">
-                <Sparkles className="w-3.5 h-3.5 text-[#3D6B52]" />
-                <span>نبذة تعريفية</span>
-              </div>
-
-              <h3 className="font-serif-arabic text-2xl sm:text-3xl font-bold text-[#2B1626] leading-snug">
-                عن الأستاذة فاطمة حجازي ومنصة «أنزله بعلمه»
-              </h3>
-
-              <p className="mt-4 text-sm sm:text-base text-[#5C3D55] leading-relaxed">
-                {data.settings.bio}
-              </p>
-
-              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-[#2B1626] font-medium">
-                <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-white/85 border border-[#EAD5E1]/70">
-                  <CheckCircle2 className="w-4 h-4 text-[#3D6B52] shrink-0" />
-                  <span>شروحات وتأملات قرآنية مبنية على الدليل</span>
-                </div>
-                <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-white/85 border border-[#EAD5E1]/70">
-                  <CheckCircle2 className="w-4 h-4 text-[#8E3A7A] shrink-0" />
-                  <span>محتوى مجاني متاح للاستماع والتحميل</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Dignified Quranic Emblem Card (Moved gracefully out of Hero) */}
-            <div className="lg:col-span-5">
-              <div className="rounded-3xl bg-white/95 border border-[#C8DFCF] p-6 sm:p-7 text-center shadow-[0_8px_28px_rgba(61,107,82,0.07)]">
-                <div className="w-12 h-12 mx-auto rounded-2xl bg-[#EBF4EE] border border-[#C8DFCF] flex items-center justify-center mb-4">
-                  <span className="font-serif-arabic text-xl font-bold text-[#2E5741]">
-                    ۝
-                  </span>
-                </div>
-
-                <div className="font-serif-arabic text-lg sm:text-xl font-bold text-[#8E3A7A] leading-relaxed">
-                  «لَّـٰكِنِ ٱللَّهُ يَشْهَدُ بِمَآ أَنزَلَ إِلَيْكَ ۖ أَنزَلَهُۥ بِعِلْمِهِۦ»
-                </div>
-
-                <div className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2E5741] bg-[#EBF4EE] px-3 py-1 rounded-full">
-                  <span>شعار المنصة: أنزله بعلمه</span>
-                  <span>•</span>
-                  <span>سورة النساء: 166</span>
-                </div>
-
-                <p className="mt-4 pt-4 border-t border-[#FAF3F6] text-xs text-[#5C3D55] leading-relaxed">
-                  محتوى علمي ودعوي مبارك — متاح للنفع العام والاستماع المباشر
-                  والتحميل لوجه الله تعالى.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
       </section>
     </main>
   );

@@ -32,6 +32,7 @@ interface AudioPlayerContextValue {
   setVolume: (vol: number) => void;
   toggleMute: () => void;
   setSleepTimer: (minutes: number | null) => void;
+  toggleLessonCompleted: (lessonId: string) => void;
   closePlayer: () => void;
   hasNext: boolean;
   hasPrevious: boolean;
@@ -86,6 +87,22 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
       const next = {
         ...prev,
         [lessonId]: { time, duration: dur, completed },
+      };
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleLessonCompleted = useCallback((lessonId: string) => {
+    setProgressMap((prev) => {
+      const cur = prev[lessonId] || { time: 0, duration: 0, completed: false };
+      const next = {
+        ...prev,
+        [lessonId]: { ...cur, completed: !cur.completed },
       };
       try {
         localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(next));
@@ -367,6 +384,7 @@ export function AudioPlayerProvider({ children }: { children: React.ReactNode })
         setVolume,
         toggleMute,
         setSleepTimer,
+        toggleLessonCompleted,
         closePlayer,
         hasNext,
         hasPrevious,
